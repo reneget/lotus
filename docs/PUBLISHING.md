@@ -121,13 +121,14 @@ gh repo edit reneget/lotus --visibility public --accept-visibility-change-conseq
 
 Immediately after the switch, do these in order:
 
-1. **Make the packages public**, otherwise `docker pull` fails for everyone:
-   ```bash
-   for p in frontend api timescale assembler enricher flagids; do
-     gh api -X PATCH /user/packages/container/lotus-$p \
-       -f visibility=public
-   done
-   ```
+1. **Make the packages public**, otherwise `docker pull` fails for everyone.
+   This is web-UI only: the REST API exposes list/get/delete/restore for user
+   packages but no update endpoint, so `PATCH /user/packages/…` returns 404 no
+   matter which token scopes are granted. For each package open
+   `https://github.com/users/<owner>/packages/container/lotus-<service>/settings`
+   → *Danger Zone* → **Change visibility** → **Public** and confirm the name.
+   Packages published from a private repository start private and do **not**
+   become public when the repository does.
 2. **Enable branch protection** (unavailable on a private Free repository, free
    once public):
    ```bash
