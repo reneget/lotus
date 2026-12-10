@@ -128,4 +128,3 @@ jobs:
           files: |
             docker-compose.release.yml
             docker-compose.yml
-            .env.example
