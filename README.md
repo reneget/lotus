@@ -73,6 +73,14 @@ and **keyboard first** (every core action has a shortcut).
   <img src="./assets/banner.svg" alt="Lotus palette and identity" width="100%" />
 </p>
 
+<p align="center">
+  <img src="./assets/screenshot-home.png" alt="Lotus dashboard — flows, flagged traffic, tags and destinations" width="100%" />
+</p>
+
+<p align="center">
+  <img src="./assets/screenshot-flow.png" alt="Flow view — decoded HTTP response, tags, flags and decoder switch" width="100%" />
+</p>
+
 Palette: `#beb775` · `#795c11` · `#8eac50` · `#bccccb` · `#4a662f`.
 
 ## Quick start

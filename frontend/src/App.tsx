@@ -114,7 +114,7 @@ function Layout() {
         className={classNames(
           "min-h-0 overflow-hidden border-r border-line bg-surface/40",
           sidebarOpen ? "block" : "hidden",
-          "lg:block"
+          "lg:col-start-1 lg:row-start-2 lg:block"
         )}
       >
         <Suspense fallback={<RouteFallback />}>
@@ -124,7 +124,8 @@ function Layout() {
       <main
         className={classNames(
           "min-h-0 overflow-auto",
-          sidebarOpen ? "hidden lg:block" : "block"
+          sidebarOpen ? "hidden lg:block" : "block",
+          "lg:col-start-2 lg:row-start-2"
         )}
       >
         <Outlet />

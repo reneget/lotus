@@ -53,6 +53,9 @@ function Sparkline({ values }: { values: number[] }) {
   const width = 620;
   const height = 150;
   const pad = 8;
+  // A single bucket would otherwise render as a lone dot; repeat it so the
+  // chart still reads as a flat line.
+  const series = values.length === 1 ? [values[0], values[0]] : values;
   if (values.length === 0) {
     return (
       <div className="flex h-[150px] items-center justify-center rounded-xl border border-dashed border-line">
@@ -60,9 +63,9 @@ function Sparkline({ values }: { values: number[] }) {
       </div>
     );
   }
-  const max = Math.max(...values, 1);
-  const step = (width - pad * 2) / Math.max(1, values.length - 1);
-  const points = values.map((v, i) => {
+  const max = Math.max(...series, 1);
+  const step = (width - pad * 2) / Math.max(1, series.length - 1);
+  const points = series.map((v, i) => {
     const x = pad + i * step;
     const y = height - pad - (v / max) * (height - pad * 2);
     return [x, y] as const;

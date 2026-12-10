@@ -412,10 +412,12 @@ class Connection(psycopg.Connection):
 
             result["traffic_per_hour"] = cursor.execute(
                 """
-                SELECT to_char(date_trunc('hour', time), 'YYYY-MM-DD HH24:00') AS hour,
+                WITH span AS (SELECT max(time) AS latest FROM flow)
+                SELECT to_char(date_trunc('hour', f.time), 'YYYY-MM-DD HH24:00') AS hour,
                        count(*)::bigint AS count
-                FROM flow
-                WHERE time > now() - interval '24 hours'
+                FROM flow AS f, span
+                WHERE span.latest IS NOT NULL
+                  AND f.time > span.latest - interval '24 hours'
                 GROUP BY 1
                 ORDER BY 1 ASC
                 """

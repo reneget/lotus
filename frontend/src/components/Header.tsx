@@ -66,7 +66,7 @@ export function Header() {
   };
 
   return (
-    <header className="flex h-14 items-center gap-3 border-b border-line bg-surface/70 px-3 backdrop-blur-md sm:px-5">
+    <header className="flex h-14 items-center gap-3 border-b border-line bg-surface/70 px-3 backdrop-blur-md sm:px-5 lg:col-span-2 lg:row-start-1">
       <button
         type="button"
         className="icon-btn lg:hidden"
