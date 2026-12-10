@@ -12,6 +12,15 @@
   <a href="#безопасность">Безопасность</a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/reneget/lotus/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/reneget/lotus/actions/workflows/ci.yml/badge.svg" /></a>
+  <a href="https://github.com/reneget/lotus/releases"><img alt="Релиз" src="https://img.shields.io/github/v/release/reneget/lotus?color=795c11" /></a>
+  <img alt="Лицензия: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-beb775" />
+  <img alt="Frontend: React + Vite" src="https://img.shields.io/badge/frontend-React%2018%20·%20Vite%206-8eac50" />
+  <img alt="API: Flask" src="https://img.shields.io/badge/api-Flask%20·%20TimescaleDB-bccccb" />
+  <img alt="Ingest: Go" src="https://img.shields.io/badge/ingest-Go%20·%20gopacket-4a662f" />
+</p>
+
 **Lotus** — self-hosted анализатор трафика для соревнований Attack/Defence. Он
 превращает пакеты, которые видят ваши сервисы, в удобную для поиска, разбора и
 сравнения ленту — чтобы быстро находить нужный трафик, воспроизводить атаку за
@@ -90,6 +99,20 @@ docker compose up -d --build
 | `assembler` | Go-ингестор: читает pcaps, собирает потоки, пишет в БД |
 | `enricher` | Go-воркер: читает Suricata `eve.json`, прикрепляет алерты |
 | `flagids` | Опциональный скрапер/валидатор flag-id |
+
+### Готовые образы
+
+Каждый релиз публикует шесть образов в GitHub Container Registry, поэтому для
+развёртывания не нужны Go, Node и Python:
+
+```bash
+cp .env.example .env
+docker compose -f docker-compose.release.yml up -d
+```
+
+Версия фиксируется через `LOTUS_IMAGE_TAG=v1.0.0` в `.env`, по умолчанию —
+`latest`. Релизы и их описания — в разделе
+[Releases](https://github.com/reneget/lotus/releases).
 
 Чтобы принимать свой трафик, укажите `TRAFFIC_DIR_HOST` на каталог с
 ротирующимися дампами:

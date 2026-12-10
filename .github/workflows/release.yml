@@ -1,0 +1,131 @@
+name: Release
+
+# Pushing a tag such as v1.0.0 builds every image, publishes it to GitHub
+# Container Registry and creates the GitHub Release. Nothing else needs to run
+# by hand.
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to release, e.g. v1.0.0"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  images:
+    name: Image ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: frontend
+            context: ./frontend
+            file: ./frontend/Dockerfile-frontend
+          - name: api
+            context: ./services/api
+            file: ./services/api/Dockerfile-api
+          - name: timescale
+            context: ./services/timescale
+            file: ./services/timescale/Dockerfile
+          - name: flagids
+            context: ./services/flagids
+            file: ./services/flagids/Dockerfile
+          - name: assembler
+            context: ./services/go-importer
+            file: ./services/go-importer/Dockerfile-assembler
+          - name: enricher
+            context: ./services/go-importer
+            file: ./services/go-importer/Dockerfile-enricher
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image metadata
+        id: meta
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/lotus-${{ matrix.name }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,prefix=sha-,format=short
+            type=raw,value=latest
+          labels: |
+            org.opencontainers.image.title=Lotus ${{ matrix.name }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+
+      - name: Build and push
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          push: true
+          # amd64 only: the timescale image compiles the Lotus extension from
+          # source, which is slow under QEMU. Add linux/arm64 here (and accept
+          # the longer build) if arm64 deployments matter.
+          platforms: linux/amd64
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+
+  release:
+    name: GitHub Release
+    needs: images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
+
+      - name: Create the release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: Lotus ${{ inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          body: |
+            Container images for this release:
+
+            ```bash
+            docker pull ghcr.io/${{ github.repository_owner }}/lotus-frontend:${{ inputs.tag || github.ref_name }}
+            docker pull ghcr.io/${{ github.repository_owner }}/lotus-api:${{ inputs.tag || github.ref_name }}
+            docker pull ghcr.io/${{ github.repository_owner }}/lotus-timescale:${{ inputs.tag || github.ref_name }}
+            docker pull ghcr.io/${{ github.repository_owner }}/lotus-assembler:${{ inputs.tag || github.ref_name }}
+            docker pull ghcr.io/${{ github.repository_owner }}/lotus-enricher:${{ inputs.tag || github.ref_name }}
+            docker pull ghcr.io/${{ github.repository_owner }}/lotus-flagids:${{ inputs.tag || github.ref_name }}
+            ```
+
+            Or set `LOTUS_IMAGE_TAG=${{ inputs.tag || github.ref_name }}` next to
+            `docker-compose.release.yml` and run `docker compose up -d`.
+          files: |
+            docker-compose.release.yml
+            docker-compose.yml
+            .env.example

@@ -1,0 +1,53 @@
+name: Feature request
+description: Propose a change in behaviour
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you unable to do today? Describe the round, not the solution.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should Lotus do instead? Screenshots or sketches welcome.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Workarounds you already tried, or the simpler option you rejected.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Frontend / UI
+        - API
+        - Ingester (assembler)
+        - Enricher (Suricata)
+        - Flag IDs / validation
+        - Schema / TimescaleDB
+        - Docker / compose
+        - Documentation
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: fit
+    attributes:
+      label: Fit
+      options:
+        - label: This keeps the interface sparse rather than adding another panel or modal
+          required: false
+        - label: I am willing to implement it
+          required: false

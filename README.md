@@ -13,6 +13,8 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/reneget/lotus/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/reneget/lotus/actions/workflows/ci.yml/badge.svg" /></a>
+  <a href="https://github.com/reneget/lotus/releases"><img alt="Release" src="https://img.shields.io/github/v/release/reneget/lotus?color=795c11" /></a>
   <img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-beb775" />
   <img alt="Frontend: React + Vite" src="https://img.shields.io/badge/frontend-React%2018%20·%20Vite%206-8eac50" />
   <img alt="API: Flask" src="https://img.shields.io/badge/api-Flask%20·%20TimescaleDB-bccccb" />
@@ -102,6 +104,20 @@ Open <http://localhost:3000>. The stack is:
 | `assembler` | Go ingester — reads pcaps, builds flows, writes to the DB |
 | `enricher` | Go worker — reads Suricata `eve.json`, attaches alerts |
 | `flagids` | Optional flag-id scraper/validator |
+
+### Prebuilt images
+
+Every release publishes the six images to GitHub Container Registry, so a
+deployment does not need a Go, Node or Python toolchain:
+
+```bash
+cp .env.example .env
+docker compose -f docker-compose.release.yml up -d
+```
+
+Pin a version with `LOTUS_IMAGE_TAG=v1.0.0` in `.env`; the default is `latest`.
+Releases and their notes live under
+[Releases](https://github.com/reneget/lotus/releases).
 
 To ingest your own traffic, point `TRAFFIC_DIR_HOST` at a directory of rotating
 captures and let the assembler watch it:
