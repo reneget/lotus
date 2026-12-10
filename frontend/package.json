@@ -18,7 +18,7 @@
     "date-fns": "^4.1.0",
     "escape-string-regexp": "^5.0.0",
     "hexy": "^0.3.4",
-    "lucide-react": "^0.469.0",
+    "lucide-react": "^1.88.0",
     "react": "^18.3.1",
     "react-apexcharts": "^1.7.0",
     "react-diff-viewer-continued": "^3.4.0",
