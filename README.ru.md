@@ -110,7 +110,7 @@ cp .env.example .env
 docker compose -f docker-compose.release.yml up -d
 ```
 
-Версия фиксируется через `LOTUS_IMAGE_TAG=v1.0.0` в `.env`, по умолчанию —
+Версия фиксируется через `LOTUS_IMAGE_TAG=1.0.0` в `.env`, по умолчанию —
 `latest`. Релизы и их описания — в разделе
 [Releases](https://github.com/reneget/lotus/releases).
 

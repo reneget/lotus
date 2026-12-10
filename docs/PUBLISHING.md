@@ -73,7 +73,7 @@ To deploy without building:
 
 ```bash
 cp .env.example .env
-# LOTUS_IMAGE_TAG=v1.0.0
+# LOTUS_IMAGE_TAG=1.0.0
 docker compose -f docker-compose.release.yml up -d
 ```
 

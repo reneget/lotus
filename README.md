@@ -115,7 +115,7 @@ cp .env.example .env
 docker compose -f docker-compose.release.yml up -d
 ```
 
-Pin a version with `LOTUS_IMAGE_TAG=v1.0.0` in `.env`; the default is `latest`.
+Pin a version with `LOTUS_IMAGE_TAG=1.0.0` in `.env`; the default is `latest`.
 Releases and their notes live under
 [Releases](https://github.com/reneget/lotus/releases).
 
