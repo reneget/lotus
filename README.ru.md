@@ -74,7 +74,7 @@ petrichor), **тишина** (сетки точек, тонкие линии, м
 ## Быстрый старт
 
 ```bash
-git clone https://github.com/<you>/lotus.git
+git clone https://github.com/reneget/lotus.git
 cd lotus
 cp .env.example .env          # задайте SERVICES, TICK_START, FLAG_REGEX…
 docker compose up -d --build

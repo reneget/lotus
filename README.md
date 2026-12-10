@@ -86,7 +86,7 @@ Palette: `#beb775` · `#795c11` · `#8eac50` · `#bccccb` · `#4a662f`.
 ## Quick start
 
 ```bash
-git clone https://github.com/<you>/lotus.git
+git clone https://github.com/reneget/lotus.git
 cd lotus
 cp .env.example .env          # then edit SERVICES, TICK_START, FLAG_REGEX…
 docker compose up -d --build
