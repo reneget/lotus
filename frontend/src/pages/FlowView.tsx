@@ -27,8 +27,6 @@ import {
   FileDown,
   Flag,
   GitCompare,
-  Layers,
-  RefreshCw,
   Server,
   ShieldAlert,
   Tag as TagIcon,
@@ -516,13 +514,13 @@ function FlowOverview({ flow }: { flow: FullFlow }) {
             <span className="text-sage">{formatIP(flow.dst_ip)}</span>
             <span className="text-dim">:{flow.dst_port}</span>
           </div>
-          <div className="mt-1 font-mono text-[10px] text-dim">
-            {flow.duration}ms · {flow.num_packets} packets
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 font-mono text-[10px] text-dim">
+            <span className="text-muted">{service}</span>
+            <span className="text-line">/</span>
+            <span>{flow.duration}ms</span>
+            <span className="text-line">/</span>
+            <span>{flow.num_packets} packets</span>
           </div>
-        </MetaCard>
-
-        <MetaCard label="Service" icon={<Layers size={12} />}>
-          <span className="font-medium">{service}</span>
         </MetaCard>
 
         <MetaCard label="Tick / time" icon={<Clock size={12} />}>
@@ -553,8 +551,8 @@ function FlowOverview({ flow }: { flow: FullFlow }) {
           </div>
         </MetaCard>
 
+        {flow.flags.length > 0 && (
         <MetaCard label="Flags" icon={<Flag size={12} />} className="sm:col-span-2">
-          {flow.flags.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
               {flow.flags.map((flag) => (
                 <button
@@ -567,13 +565,11 @@ function FlowOverview({ flow }: { flow: FullFlow }) {
                 </button>
               ))}
             </div>
-          ) : (
-            <span className="text-dim">no flag observed in this flow</span>
-          )}
         </MetaCard>
+        )}
 
+        {flow.flagids.length > 0 && (
         <MetaCard label="Flag IDs" icon={<Bug size={12} />} className="sm:col-span-2">
-          {flow.flagids.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
               {flow.flagids.map((flagid) => (
                 <button
@@ -586,10 +582,8 @@ function FlowOverview({ flow }: { flow: FullFlow }) {
                 </button>
               ))}
             </div>
-          ) : (
-            <span className="text-dim">no flag ids</span>
-          )}
         </MetaCard>
+        )}
       </div>
     </div>
   );
@@ -818,13 +812,6 @@ export function FlowView() {
               {pwnStatus}
             </button>
 
-            <button
-              className="icon-btn icon-btn-sm"
-              onClick={() => navigate(`/?${searchParams}`)}
-              title="Reload flow list"
-            >
-              <RefreshCw size={12} />
-            </button>
           </div>
         </div>
 

@@ -11,7 +11,6 @@ import {
   Filter,
   Flag,
   Link2,
-  RefreshCw,
   Search,
   SlidersHorizontal,
   Star,
@@ -49,8 +48,6 @@ import {
   useStarFlowMutation,
 } from "../api";
 import { getTickStuff } from "../tick";
-
-const durations = (ms: number) => (ms > 10000 ? ">10s" : `${ms}ms`);
 
 export function FlowList() {
   const [searchParams] = useSearchParams();
@@ -333,13 +330,41 @@ export function FlowList() {
             )}
           </button>
         </div>
+      </div>
 
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 rounded-xl border border-line bg-raised px-2 py-1.5">
+      {/* Filters drawer */}
+      {filtersOpen && (
+        <div className="max-h-[45vh] shrink-0 overflow-y-auto border-b border-line px-3 py-3 sm:px-4">
+          <div className="mb-3 flex items-center gap-2">
             <Clock size={12} className="text-dim" />
+            <span className="micro">Tick range</span>
+            <button
+              type="button"
+              className="ml-auto btn btn-sm"
+              onClick={() => setToLastnTicks(5)}
+              title="Last 5 ticks (A)"
+            >
+              Last 5
+            </button>
+            {(startTickParam !== undefined || endTickParam !== undefined) && (
+              <button
+                type="button"
+                className="icon-btn icon-btn-sm"
+                onClick={() => {
+                  setTimeParam(null, START_FILTER_KEY);
+                  setTimeParam(null, END_FILTER_KEY);
+                }}
+                title="Clear time range (C)"
+                aria-label="Clear time range"
+              >
+                <X size={12} />
+              </button>
+            )}
+          </div>
+          <div className="mb-4 flex items-center gap-2 rounded-xl border border-line bg-raised px-2 py-1.5">
             <input
               type="number"
-              className="w-12 bg-transparent text-center font-mono text-[11px] text-fg placeholder:text-dim focus:outline-none"
+              className="w-14 bg-transparent text-center font-mono text-[11px] text-fg placeholder:text-dim focus:outline-none"
               placeholder="from"
               value={startTickParam ?? ""}
               onChange={(e) =>
@@ -353,7 +378,7 @@ export function FlowList() {
             <span className="text-dim">→</span>
             <input
               type="number"
-              className="w-12 bg-transparent text-center font-mono text-[11px] text-fg placeholder:text-dim focus:outline-none"
+              className="w-14 bg-transparent text-center font-mono text-[11px] text-fg placeholder:text-dim focus:outline-none"
               placeholder="to"
               value={endTickParam ?? ""}
               onChange={(e) =>
@@ -365,43 +390,7 @@ export function FlowList() {
               aria-label="End tick"
             />
           </div>
-          <button
-            type="button"
-            className="btn btn-sm"
-            onClick={() => setToLastnTicks(5)}
-            title="Last 5 ticks (A)"
-          >
-            Last 5
-          </button>
-          {(startTickParam !== undefined || endTickParam !== undefined) && (
-            <button
-              type="button"
-              className="icon-btn icon-btn-sm"
-              onClick={() => {
-                setTimeParam(null, START_FILTER_KEY);
-                setTimeParam(null, END_FILTER_KEY);
-              }}
-              title="Clear time range (C)"
-              aria-label="Clear time range"
-            >
-              <X size={12} />
-            </button>
-          )}
-          <button
-            type="button"
-            className="icon-btn icon-btn-sm ml-auto"
-            onClick={() => refetchNow()}
-            title="Refresh (R)"
-            aria-label="Refresh"
-          >
-            <RefreshCw size={12} className={isFetching ? "animate-spin" : ""} />
-          </button>
-        </div>
-      </div>
 
-      {/* Filters drawer */}
-      {filtersOpen && (
-        <div className="max-h-[45vh] shrink-0 overflow-y-auto border-b border-line px-3 py-3 sm:px-4">
           <div className="mb-3 flex items-center gap-2">
             <Filter size={13} className="text-gold" />
             <span className="micro">Tag intersection</span>
@@ -504,9 +493,6 @@ export function FlowList() {
         >
           {searchMessage ?? "ready"}
         </span>
-        <span className="ml-auto micro">
-          {serviceName || "all services"}
-        </span>
       </div>
 
       {/* List */}
@@ -585,15 +571,15 @@ function FlowListEntry({ flow, isActive, onStar }: FlowListEntryProps) {
   const ipv6 = (ip: string) => (ip.includes(":") ? `[${ip}]` : ip);
 
   return (
-    <div className={classNames("flow-row", isActive && "active")}>
+    <div className={classNames("flow-row group", isActive && "active")}>
       <div className="flex gap-2.5">
         <button
           type="button"
           className={classNames(
-            "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors",
-            starred
-              ? "border-gold/50 text-gold"
-              : "border-transparent text-dim hover:border-line hover:text-muted"
+            "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-all",
+            starred || isActive
+              ? "border-gold/50 text-gold opacity-100"
+              : "border-transparent text-dim opacity-0 hover:border-line hover:text-muted focus-visible:opacity-100 group-hover:opacity-100"
           )}
           onClick={(e) => {
             e.preventDefault();
@@ -641,11 +627,11 @@ function FlowListEntry({ flow, isActive, onStar }: FlowListEntryProps) {
           </div>
 
           <div className="mt-1.5 flex flex-wrap items-center gap-1">
-            {tags.slice(0, 4).map((tag) => (
+            {tags.slice(0, 3).map((tag) => (
               <Tag key={tag} tag={tag} className="!py-0.5 !text-[8.5px]" />
             ))}
-            {tags.length > 4 && (
-              <span className="font-mono text-[9px] text-dim">+{tags.length - 4}</span>
+            {tags.length > 3 && (
+              <span className="font-mono text-[9px] text-dim">+{tags.length - 3}</span>
             )}
             {flow.flags.length > 0 && (
               <span
@@ -655,9 +641,6 @@ function FlowListEntry({ flow, isActive, onStar }: FlowListEntryProps) {
                 ⚑ {flow.flags.length}
               </span>
             )}
-            <span className="ml-auto shrink-0 font-mono text-[9.5px] text-dim">
-              {durations(flow.duration)} · {flow.num_packets}p
-            </span>
           </div>
         </div>
       </div>
