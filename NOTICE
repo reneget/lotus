@@ -1,0 +1,40 @@
+Lotus
+=====
+
+This project is a fork and substantial rewrite of Tulip
+(https://github.com/OpenAttackDefenseTools/tulip), which in turn is a fork of
+flower (https://github.com/secgroup/flower).
+
+Upstream attribution
+--------------------
+
+flower
+  Copyright © 2018 Nicolò Mazzucato
+  Copyright © 2018 Antonio Groza
+  Copyright © 2018 Brunello Simone
+  Copyright © 2018 Alessio Marotta
+  Licensed under the GNU General Public License v3.0.
+
+Tulip
+  Developed by Team Europe for the first International Cyber Security
+  Challenge, with contributions from the OpenAttackDefenseTools community.
+  Copyright © the Tulip authors.
+  Licensed under the GNU General Public License v3.0.
+
+Original Tulip authors and contributors include (non-exhaustive):
+  @RickdeJager, @Bazumo, @Sijisu, and fellow Team Europe players and coaches.
+
+Changes in Lotus
+----------------
+
+Lotus renames the project, database, schema objects and container images; adds
+an environment-driven service map; introduces `/overview`, `/flags` and
+`/health` API endpoints; rewrites the frontend on React 18 + Vite 6 with a new
+design system; rebuilds the container and compose configuration; and adds CI,
+documentation and configuration references.
+
+License
+-------
+
+Lotus is distributed under the GNU General Public License v3.0. See LICENSE.
+Any redistribution must preserve this NOTICE and the upstream attribution.

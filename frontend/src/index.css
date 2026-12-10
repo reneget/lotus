@@ -1,0 +1,232 @@
+@import url("https://fonts.googleapis.com/css2?family=Doto:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------ */
+/*  Lotus design tokens — Nothing OS inspired                          */
+/* ------------------------------------------------------------------ */
+:root,
+.dark {
+  --bg: 7 8 6;
+  --surface: 13 15 12;
+  --raised: 20 23 17;
+  --line: 38 43 34;
+  --fg: 232 234 224;
+  --muted: 154 160 143;
+  --dim: 95 101 87;
+  --danger: 201 112 95;
+  color-scheme: dark;
+}
+
+.light {
+  --bg: 237 238 230;
+  --surface: 247 248 242;
+  --raised: 255 255 252;
+  --line: 210 213 197;
+  --fg: 22 26 16;
+  --muted: 106 112 96;
+  --dim: 138 144 128;
+  --danger: 168 74 60;
+  color-scheme: light;
+}
+
+* {
+  border-color: rgb(var(--line));
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-bg text-fg font-sans antialiased;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgb(190 183 117 / 0.06), transparent),
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgb(74 102 47 / 0.08), transparent);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: #beb775;
+  color: #0b0c08;
+}
+
+/* thin, quiet scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--line)) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgb(var(--line));
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--dim));
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-2xl border border-line bg-surface;
+  }
+
+  .panel-raised {
+    @apply rounded-2xl border border-line bg-raised;
+  }
+
+  .micro {
+    @apply font-mono text-[10px] uppercase leading-none tracking-[0.22em] text-dim;
+  }
+
+  .micro-fg {
+    @apply font-mono text-[10px] uppercase leading-none tracking-[0.22em] text-muted;
+  }
+
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-full border border-line bg-transparent px-4 py-2 text-[11px] font-medium uppercase tracking-[0.14em] text-muted transition-colors duration-150 hover:border-gold/60 hover:text-gold focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold/60 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .btn-sm {
+    @apply px-3 py-1.5 text-[10px];
+  }
+
+  .btn-accent {
+    @apply border-gold bg-gold text-[#101208] hover:border-sage hover:bg-sage hover:text-[#101208];
+  }
+
+  .btn-danger {
+    @apply border-danger/60 text-danger hover:border-danger hover:text-danger;
+  }
+
+  .icon-btn {
+    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line text-muted transition-colors duration-150 hover:border-gold/60 hover:text-gold focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold/60 disabled:opacity-40;
+  }
+
+  .icon-btn-sm {
+    @apply h-7 w-7;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-line bg-raised px-3 py-2 text-sm text-fg placeholder:text-dim focus:border-gold/60 focus:outline-none focus:ring-0;
+  }
+
+  .select {
+    @apply appearance-none rounded-xl border border-line bg-raised py-2 pl-3 pr-8 text-xs text-fg focus:border-gold/60 focus:outline-none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa08f' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.65rem center;
+  }
+
+  .chip {
+    @apply inline-flex max-w-full items-center gap-1 truncate rounded-full border px-2.5 py-1 font-mono text-[10px] uppercase leading-none tracking-[0.08em];
+  }
+
+  .kbd {
+    @apply inline-flex min-w-[1.5rem] items-center justify-center rounded-md border border-line bg-raised px-1.5 py-0.5 font-mono text-[10px] text-muted;
+  }
+
+  .dot-grid {
+    background-image: radial-gradient(circle, rgb(var(--line)) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+
+  .hairline {
+    @apply border-line;
+  }
+
+  .link {
+    @apply text-gold underline decoration-gold/30 underline-offset-2 transition-colors hover:decoration-gold;
+  }
+
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      rgb(var(--line) / 0.35) 8%,
+      rgb(var(--line) / 0.7) 18%,
+      rgb(var(--line) / 0.35) 33%
+    );
+    background-size: 200% 100%;
+    animation: shine 2.4s linear infinite;
+  }
+
+  .status-dot {
+    @apply inline-block h-1.5 w-1.5 rounded-full bg-lime;
+    box-shadow: 0 0 0 3px rgb(142 172 80 / 0.12);
+  }
+
+  .status-dot-off {
+    @apply inline-block h-1.5 w-1.5 rounded-full bg-danger;
+    box-shadow: 0 0 0 3px rgb(201 112 95 / 0.12);
+  }
+}
+
+@keyframes shine {
+  to {
+    background-position-x: -400%;
+  }
+}
+
+/* Flow rows ------------------------------------------------------- */
+.flow-row {
+  @apply relative block cursor-pointer border-b border-line/70 px-4 py-3 transition-colors duration-150;
+}
+.flow-row:hover {
+  background: rgb(var(--raised) / 0.65);
+}
+.flow-row.active {
+  background: rgb(var(--raised) / 0.9);
+}
+.flow-row.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: #beb775;
+  border-radius: 999px;
+}
+
+/* Decoded payload ------------------------------------------------ */
+.payload {
+  @apply whitespace-pre-wrap break-words font-mono text-[12.5px] leading-relaxed text-fg;
+  tab-size: 4;
+}
+.payload mark.search-hit {
+  background: rgb(190 183 117 / 0.32);
+  color: inherit;
+  border-radius: 2px;
+  outline: 1px solid rgb(190 183 117 / 0.5);
+}
+.payload mark.flag-hit {
+  background: rgb(142 172 80 / 0.35);
+  color: inherit;
+  border-radius: 2px;
+  outline: 1px solid rgb(142 172 80 / 0.7);
+}
+
+/* Virtuoso list --------------------------------------------------- */
+.virtuoso-list {
+  scrollbar-gutter: stable;
+}
+
+/* Remove number input spinners where a range is shown */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-label="Lotus — attack-defence flow analyzer">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="-10%" r="70%">
+      <stop offset="0%" stop-color="#beb775" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#070806" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="100%" cy="120%" r="60%">
+      <stop offset="0%" stop-color="#4a662f" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#070806" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="1.4" cy="1.4" r="1.1" fill="#262b22"/>
+    </pattern>
+    <linearGradient id="rule" x1="0" x2="1">
+      <stop offset="0%" stop-color="#beb775" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#beb775" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#8eac50" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="420" fill="#070806"/>
+  <rect width="1280" height="420" fill="url(#dots)" opacity="0.5"/>
+  <rect width="1280" height="420" fill="url(#glow)"/>
+  <rect width="1280" height="420" fill="url(#glow2)"/>
+
+  <g transform="translate(88 96)">
+    <g fill="none" stroke="#beb775" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M64 0c12 15 13 33 0 47C51 33 52 15 64 0Z"/>
+      <path d="M64 48c17-9 34-4 44 13-19 9-36 4-44-13Z"/>
+      <path d="M64 48C47 39 30 44 20 61c19 9 36 4 44-13Z"/>
+      <path d="M64 49v46"/>
+    </g>
+    <circle cx="64" cy="105" r="6.6" fill="#8eac50"/>
+  </g>
+
+  <text x="232" y="142" font-family="'Space Grotesk', system-ui, sans-serif" font-size="86" font-weight="700" letter-spacing="18" fill="#e8eae0">LOTUS</text>
+  <text x="236" y="184" font-family="'JetBrains Mono', monospace" font-size="17" letter-spacing="7" fill="#9aa08f">ATTACK / DEFENCE FLOW ANALYZER</text>
+
+  <line x1="88" y1="238" x2="1192" y2="238" stroke="url(#rule)" stroke-width="1"/>
+
+  <g font-family="'Space Grotesk', system-ui, sans-serif" font-size="17" fill="#9aa08f">
+    <text x="88" y="292">Search decoded traffic</text>
+    <text x="383" y="292">Follow sessions</text>
+    <text x="600" y="292">Diff payloads</text>
+    <text x="803" y="292">Export pwntools</text>
+    <text x="1040" y="292">Tag with Suricata</text>
+  </g>
+  <g fill="#beb775">
+    <circle cx="352" cy="286" r="2.6"/>
+    <circle cx="569" cy="286" r="2.6"/>
+    <circle cx="772" cy="286" r="2.6"/>
+    <circle cx="1009" cy="286" r="2.6"/>
+  </g>
+
+  <g transform="translate(88 330)">
+    <rect width="28" height="28" rx="4" fill="#beb775"/>
+    <rect x="38" width="28" height="28" rx="4" fill="#795c11"/>
+    <rect x="76" width="28" height="28" rx="4" fill="#8eac50"/>
+    <rect x="114" width="28" height="28" rx="4" fill="#bccccb"/>
+    <rect x="152" width="28" height="28" rx="4" fill="#4a662f"/>
+    <g font-family="'JetBrains Mono', monospace" font-size="12" letter-spacing="2.4" fill="#5f6557">
+      <text x="212" y="19">PETRICHOR</text>
+      <text x="330" y="19">BRONZE</text>
+      <text x="418" y="19">LIME</text>
+      <text x="488" y="19">SAGE</text>
+      <text x="558" y="19">FOREST</text>
+    </g>
+  </g>
+
+  <g font-family="'JetBrains Mono', monospace" font-size="12" letter-spacing="3" fill="#5f6557" text-anchor="end">
+    <text x="1192" y="60">FLOW ANALYZER · v2.0</text>
+    <text x="1192" y="372">SELF-HOSTED · OPEN SOURCE</text>
+  </g>
+</svg>
