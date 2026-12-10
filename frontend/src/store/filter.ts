@@ -1,14 +1,11 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
-export type SortMode = "newest" | "oldest" | "duration" | "flags";
-
 export interface LotusFilterState {
   filterFlags: string[];
   filterFlagids: string[];
   includeTags: string[];
   excludeTags: string[];
   tagIntersectionMode: "AND" | "OR";
-  sortBy: SortMode;
 }
 
 const initialState: LotusFilterState = {
@@ -17,7 +14,6 @@ const initialState: LotusFilterState = {
   filterFlags: [],
   filterFlagids: [],
   tagIntersectionMode: "OR",
-  sortBy: "newest",
 };
 
 export const filterSlice = createSlice({
@@ -51,9 +47,6 @@ export const filterSlice = createSlice({
     toggleTagIntersectMode: (state) => {
       state.tagIntersectionMode = state.tagIntersectionMode === "AND" ? "OR" : "AND";
     },
-    setSortBy: (state, action: PayloadAction<SortMode>) => {
-      state.sortBy = action.payload;
-    },
     clearFilters: (state) => {
       state.includeTags = [];
       state.excludeTags = [];
@@ -69,7 +62,6 @@ export const {
   toggleFilterFlags,
   toggleFilterFlagids,
   toggleTagIntersectMode,
-  setSortBy,
   clearFilters,
 } = filterSlice.actions;
 

@@ -53,9 +53,9 @@ export const Tag = ({
   const base = color ?? tagToColor(tag);
   const c = Color(base);
 
-  let background = c.alpha(0.12).rgb().string();
-  let text = `color-mix(in srgb, ${c.hex()} 62%, rgb(var(--fg)))`;
-  let border = c.alpha(0.28).rgb().string();
+  let background = c.alpha(0.16).rgb().string();
+  let text = `color-mix(in srgb, ${c.hex()} 74%, rgb(var(--fg)))`;
+  let border = c.alpha(0.45).rgb().string();
 
   if (mode === "included") {
     background = c.alpha(0.9).rgb().string();

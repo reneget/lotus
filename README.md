@@ -74,7 +74,7 @@ and **keyboard first** (every core action has a shortcut).
 </p>
 
 <p align="center">
-  <img src="./assets/screenshot-home.png" alt="Lotus dashboard — flows, flagged traffic, tags and destinations" width="100%" />
+  <img src="./assets/screenshot-home.png" alt="Lotus home — flow list, search bar and keyboard reference" width="100%" />
 </p>
 
 <p align="center">
@@ -159,8 +159,12 @@ No rebuild is needed to change the service list — restart the `api` container.
 | `D` | Open diff view |
 | `M` | Cycle decoder representation |
 | `R` | Refresh |
+| `A` | Select the last 5 ticks |
+| `C` | Clear the time selection |
+| `G` | Open the graph view |
+| `I` / `O` | Toggle flag-in / flag-out filters |
+| `T` | Toggle the starred filter |
 | `⌘K` / `Ctrl+K` | Command palette |
-| `?` | Shortcut reference |
 
 Deep links encode the full search state, so a URL can be pasted into team chat
 and lands on exactly the same filtered view.

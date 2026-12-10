@@ -52,10 +52,7 @@ export const SHORTCUT_GROUPS: {
     items: [
       { keys: ["X"], action: "Star / unstar the selected flow" },
       { keys: ["D"], action: "Open the diff view" },
-      { keys: ["F"], action: "Load the flow into the first diff slot" },
-      { keys: ["E"], action: "Load the flow into the second diff slot" },
       { keys: ["M"], action: "Cycle decoders for this flow" },
-      { keys: ["?"], action: "Show this shortcut sheet" },
     ],
   },
 ];

@@ -5,7 +5,6 @@ export type Theme = "dark" | "light";
 interface UiState {
   theme: Theme;
   commandOpen: boolean;
-  shortcutsOpen: boolean;
   sidebarOpen: boolean;
   filtersOpen: boolean;
 }
@@ -20,7 +19,6 @@ function initialTheme(): Theme {
 const initialState: UiState = {
   theme: initialTheme(),
   commandOpen: false,
-  shortcutsOpen: false,
   sidebarOpen: true,
   filtersOpen: false,
 };
@@ -38,9 +36,6 @@ export const uiSlice = createSlice({
     setCommandOpen: (state, action: PayloadAction<boolean>) => {
       state.commandOpen = action.payload;
     },
-    setShortcutsOpen: (state, action: PayloadAction<boolean>) => {
-      state.shortcutsOpen = action.payload;
-    },
     setSidebarOpen: (state, action: PayloadAction<boolean>) => {
       state.sidebarOpen = action.payload;
     },
@@ -54,7 +49,6 @@ export const {
   setTheme,
   toggleTheme,
   setCommandOpen,
-  setShortcutsOpen,
   setSidebarOpen,
   setFiltersOpen,
 } = uiSlice.actions;

@@ -5,16 +5,12 @@ import { Virtuoso, VirtuosoHandle } from "react-virtuoso";
 import { format } from "date-fns";
 import classNames from "classnames";
 import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  Clock,
   Filter,
   Flag,
   Link2,
   Search,
   SlidersHorizontal,
   Star,
-  X,
 } from "lucide-react";
 import { FetchBaseQueryError } from "@reduxjs/toolkit/query";
 
@@ -33,9 +29,7 @@ import {
   toggleFilterFlags,
   toggleFilterFlagids,
   toggleTagIntersectMode,
-  setSortBy,
   clearFilters,
-  SortMode,
 } from "../store/filter";
 import { setFiltersOpen } from "../store/ui";
 import useDebounce from "../hooks/useDebounce";
@@ -47,7 +41,6 @@ import {
   useGetTagsQuery,
   useStarFlowMutation,
 } from "../api";
-import { getTickStuff } from "../tick";
 
 export function FlowList() {
   const [searchParams] = useSearchParams();
@@ -63,7 +56,6 @@ export function FlowList() {
   const filterFlags = useAppSelector((s) => s.filter.filterFlags);
   const filterFlagids = useAppSelector((s) => s.filter.filterFlagids);
   const tagIntersectionMode = useAppSelector((s) => s.filter.tagIntersectionMode);
-  const sortBy = useAppSelector((s) => s.filter.sortBy);
   const filtersOpen = useAppSelector((s) => s.ui.filtersOpen);
   const dispatch = useAppDispatch();
 
@@ -71,7 +63,6 @@ export function FlowList() {
 
   const [flowIndex, setFlowIndex] = useState(0);
   const virtuoso = useRef<VirtuosoHandle>(null);
-  const searchRef = useRef<HTMLInputElement>(null);
 
   const serviceName = searchParams.get(SERVICE_FILTER_KEY) ?? "";
   const service = services?.find((s) => s.name === serviceName);
@@ -80,9 +71,6 @@ export function FlowList() {
   const fromFilter = searchParams.get(START_FILTER_KEY) ?? undefined;
   const toFilter = searchParams.get(END_FILTER_KEY) ?? undefined;
   const debouncedTextFilter = useDebounce(textFilter, 300);
-
-  const { startTickParam, endTickParam, setTimeParam, setToLastnTicks } =
-    getTickStuff();
 
   const {
     data: flowData,
@@ -135,21 +123,8 @@ export function FlowList() {
 
   const sortedFlowData = useMemo(() => {
     if (!transformedFlowData) return undefined;
-    const copy = [...transformedFlowData];
-    switch (sortBy) {
-      case "oldest":
-        return copy.sort((a, b) => a.time - b.time);
-      case "duration":
-        return copy.sort((a, b) => b.duration - a.duration);
-      case "flags":
-        return copy.sort(
-          (a, b) =>
-            b.flags.length + b.flagids.length - (a.flags.length + a.flagids.length)
-        );
-      default:
-        return copy.sort((a, b) => b.time - a.time);
-    }
-  }, [transformedFlowData, sortBy]);
+    return [...transformedFlowData].sort((a, b) => b.time - a.time);
+  }, [transformedFlowData]);
 
   let searchMessage: string | null = null;
   if (isFetching) searchMessage = "Searching…";
@@ -216,11 +191,6 @@ export function FlowList() {
     if (found >= 0) setFlowIndex(found);
   });
   useHotkeys("r", () => refetchNow());
-  useHotkeys("s", (e) => {
-    e.preventDefault();
-    searchRef.current?.focus();
-    searchRef.current?.select();
-  });
   useHotkeys("i", () => {
     dispatch(setFiltersOpen(true));
     if ((availableTags ?? []).includes("flag-in")) dispatch(toggleFilterTag("flag-in"));
@@ -237,160 +207,38 @@ export function FlowList() {
   const activeFilterCount =
     includeTags.length + excludeTags.length + filterFlags.length + filterFlagids.length;
 
-  const setText = (value: string) => {
-    const next = new URLSearchParams(searchParams);
-    if (value) next.set(TEXT_FILTER_KEY, value);
-    else next.delete(TEXT_FILTER_KEY);
-    navigate(`/?${next}`, { replace: true });
-  };
-
-  const setService = (value: string) => {
-    const next = new URLSearchParams(searchParams);
-    if (value && value !== "all") next.set(SERVICE_FILTER_KEY, value);
-    else next.delete(SERVICE_FILTER_KEY);
-    navigate(`/?${next}`, { replace: true });
-  };
-
   return (
     <div className="flex h-full min-h-0 flex-col">
-      {/* Search + toolbar */}
-      <div className="space-y-2 border-b border-line px-3 py-3 sm:px-4">
-        <div className="relative">
-          <Search
-            size={14}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dim"
-          />
-          <input
-            ref={searchRef}
-            id="search"
-            value={textFilter ?? ""}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Regex search across decoded traffic…"
-            className="input py-2 pl-9 pr-16 font-mono text-[12px]"
-            spellCheck={false}
-          />
-          <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
-            {textFilter ? (
-              <button
-                className="icon-btn icon-btn-sm"
-                onClick={() => setText("")}
-                title="Clear search"
-                aria-label="Clear search"
-              >
-                <X size={12} />
-              </button>
-            ) : (
-              <span className="kbd">S</span>
-            )}
-          </div>
-        </div>
+      {/* Toolbar */}
+      <div className="flex items-center gap-2 border-b border-line px-3 py-2 sm:px-4">
+        <button
+          type="button"
+          className={classNames(
+            "btn btn-sm gap-2",
+            filtersOpen && "border-gold/60 text-gold"
+          )}
+          onClick={() => dispatch(setFiltersOpen(!filtersOpen))}
+          title="Filters"
+          aria-label="Toggle filters"
+        >
+          <SlidersHorizontal size={13} />
+          Filters
+          {activeFilterCount > 0 && (
+            <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 font-mono text-[9px] text-[#101208]">
+              {activeFilterCount}
+            </span>
+          )}
+        </button>
 
-        <div className="flex items-center gap-2">
-          <select
-            className="select min-w-0 flex-1"
-            value={serviceName || "all"}
-            onChange={(e) => setService(e.target.value)}
-            aria-label="Service filter"
-          >
-            <option value="all">All services</option>
-            {(services ?? []).map((s) => (
-              <option key={s.name} value={s.name}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-
-          <select
-            className="select w-[7.5rem]"
-            value={sortBy}
-            onChange={(e) => dispatch(setSortBy(e.target.value as SortMode))}
-            aria-label="Sort flows"
-          >
-            <option value="newest">Newest</option>
-            <option value="oldest">Oldest</option>
-            <option value="duration">Duration</option>
-            <option value="flags">Flags</option>
-          </select>
-
-          <button
-            type="button"
-            className={classNames(
-              "icon-btn relative",
-              filtersOpen && "border-gold/60 text-gold"
-            )}
-            onClick={() => dispatch(setFiltersOpen(!filtersOpen))}
-            title="Filters"
-            aria-label="Toggle filters"
-          >
-            <SlidersHorizontal size={15} />
-            {activeFilterCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 font-mono text-[9px] text-[#101208]">
-                {activeFilterCount}
-              </span>
-            )}
-          </button>
-        </div>
+        <span className="ml-auto font-mono text-[10px] uppercase tracking-[0.14em] text-dim">
+          {sortedFlowData ? `${sortedFlowData.length} flows` : "—"}
+          {searchMessage ? ` · ${searchMessage}` : ""}
+        </span>
       </div>
 
       {/* Filters drawer */}
       {filtersOpen && (
         <div className="max-h-[45vh] shrink-0 overflow-y-auto border-b border-line px-3 py-3 sm:px-4">
-          <div className="mb-3 flex items-center gap-2">
-            <Clock size={12} className="text-dim" />
-            <span className="micro">Tick range</span>
-            <button
-              type="button"
-              className="ml-auto btn btn-sm"
-              onClick={() => setToLastnTicks(5)}
-              title="Last 5 ticks (A)"
-            >
-              Last 5
-            </button>
-            {(startTickParam !== undefined || endTickParam !== undefined) && (
-              <button
-                type="button"
-                className="icon-btn icon-btn-sm"
-                onClick={() => {
-                  setTimeParam(null, START_FILTER_KEY);
-                  setTimeParam(null, END_FILTER_KEY);
-                }}
-                title="Clear time range (C)"
-                aria-label="Clear time range"
-              >
-                <X size={12} />
-              </button>
-            )}
-          </div>
-          <div className="mb-4 flex items-center gap-2 rounded-xl border border-line bg-raised px-2 py-1.5">
-            <input
-              type="number"
-              className="w-14 bg-transparent text-center font-mono text-[11px] text-fg placeholder:text-dim focus:outline-none"
-              placeholder="from"
-              value={startTickParam ?? ""}
-              onChange={(e) =>
-                setTimeParam(
-                  e.target.value === "" ? null : parseInt(e.target.value),
-                  START_FILTER_KEY
-                )
-              }
-              aria-label="Start tick"
-            />
-            <span className="text-dim">→</span>
-            <input
-              type="number"
-              className="w-14 bg-transparent text-center font-mono text-[11px] text-fg placeholder:text-dim focus:outline-none"
-              placeholder="to"
-              value={endTickParam ?? ""}
-              onChange={(e) =>
-                setTimeParam(
-                  e.target.value === "" ? null : parseInt(e.target.value),
-                  END_FILTER_KEY
-                )
-              }
-              aria-label="End tick"
-            />
-          </div>
-
           <div className="mb-3 flex items-center gap-2">
             <Filter size={13} className="text-gold" />
             <span className="micro">Tag intersection</span>
@@ -479,22 +327,6 @@ export function FlowList() {
         </div>
       )}
 
-      {/* Result counter */}
-      <div className="flex items-center gap-2 px-3 py-2 sm:px-4">
-        <span className="micro">
-          {sortedFlowData ? `${sortedFlowData.length} flows` : "—"}
-        </span>
-        <span className="text-line">/</span>
-        <span
-          className={classNames(
-            "font-mono text-[10px] uppercase tracking-[0.16em]",
-            flowQueryErrorMessage ? "text-danger" : "text-dim"
-          )}
-        >
-          {searchMessage ?? "ready"}
-        </span>
-      </div>
-
       {/* List */}
       <div className="relative min-h-0 flex-1">
         {isLoading && !sortedFlowData && (
@@ -567,16 +399,16 @@ function FlowListEntry({ flow, isActive, onStar }: FlowListEntryProps) {
   const ms = format(new Date(flow.time), ".SSS");
   const starred = flow.tags.includes("starred");
   const tags = flow.tags.filter((t) => t !== "starred");
-  const inbound = flow.service_tag !== "unknown";
-  const ipv6 = (ip: string) => (ip.includes(":") ? `[${ip}]` : ip);
+  const chained = Boolean(flow.parent_id || flow.child_id);
+  const long = flow.duration > 10000;
 
   return (
     <div className={classNames("flow-row group", isActive && "active")}>
-      <div className="flex gap-2.5">
+      <div className="flex items-center gap-2">
         <button
           type="button"
           className={classNames(
-            "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-all",
+            "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-all",
             starred || isActive
               ? "border-gold/50 text-gold opacity-100"
               : "border-transparent text-dim opacity-0 hover:border-line hover:text-muted focus-visible:opacity-100 group-hover:opacity-100"
@@ -592,57 +424,38 @@ function FlowListEntry({ flow, isActive, onStar }: FlowListEntryProps) {
           <Star size={13} fill={starred ? "currentColor" : "none"} />
         </button>
 
-        <div className="min-w-0 flex-1">
-          <div className="flex items-baseline gap-2">
-            <span
-              className={classNames(
-                "flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.14em]",
-                inbound ? "text-lime" : "text-gold"
-              )}
-            >
-              {inbound ? <ArrowDownLeft size={10} /> : <ArrowUpRight size={10} />}
-              {inbound ? "in" : "out"}
-            </span>
-            <span className="truncate text-[12.5px] font-medium text-fg">
-              {flow.service_tag}
-            </span>
-            <span className="font-mono text-[11px] text-dim">:{flow.dst_port}</span>
-            <span className="ml-auto shrink-0 font-mono text-[10px] text-muted">
-              {time}
-              <span className="text-dim">{ms}</span>
-            </span>
-          </div>
+        <span className="truncate text-[12.5px] font-medium text-fg">
+          {flow.service_tag}
+        </span>
+        <span className="font-mono text-[11px] text-dim">:{flow.dst_port}</span>
+        {chained && <Link2 size={11} className="shrink-0 text-gold/70" />}
 
-          <div className="mt-1 flex items-center gap-1.5 truncate font-mono text-[10px] text-dim">
-            <span className="truncate">
-              {ipv6(flow.src_ip)}:{flow.src_port}
-            </span>
-            <span className="text-line">→</span>
-            <span className="truncate">
-              {ipv6(flow.dst_ip)}:{flow.dst_port}
-            </span>
-            {flow.parent_id || flow.child_id ? (
-              <Link2 size={10} className="shrink-0 text-gold/70" />
-            ) : null}
-          </div>
+        <span className="ml-auto shrink-0 font-mono text-[10px] text-muted">
+          {time}
+          <span className="text-dim">{ms}</span>
+        </span>
+        <span
+          className={classNames(
+            "w-11 shrink-0 text-right font-mono text-[10px]",
+            long ? "text-danger" : "text-dim"
+          )}
+        >
+          {long ? ">10s" : `${flow.duration}ms`}
+        </span>
+      </div>
 
-          <div className="mt-1.5 flex flex-wrap items-center gap-1">
-            {tags.slice(0, 3).map((tag) => (
-              <Tag key={tag} tag={tag} className="!py-0.5 !text-[8.5px]" />
-            ))}
-            {tags.length > 3 && (
-              <span className="font-mono text-[9px] text-dim">+{tags.length - 3}</span>
-            )}
-            {flow.flags.length > 0 && (
-              <span
-                className="chip !border-lime/30 text-lime"
-                title={flow.flags.join(", ")}
-              >
-                ⚑ {flow.flags.length}
-              </span>
-            )}
-          </div>
-        </div>
+      <div className="mt-1 flex flex-wrap items-center gap-1 pl-8">
+        {tags.slice(0, 3).map((tag) => (
+          <Tag key={tag} tag={tag} className="!py-0.5 !text-[8.5px]" />
+        ))}
+        {tags.length > 3 && (
+          <span className="font-mono text-[9px] text-dim">+{tags.length - 3}</span>
+        )}
+        {flow.flags.length > 0 && (
+          <span className="chip !border-lime/30 text-lime" title={flow.flags.join(", ")}>
+            ⚑ {flow.flags.length}
+          </span>
+        )}
       </div>
     </div>
   );

@@ -11,7 +11,6 @@ import { FlowList } from "./components/FlowList";
 import { FlowView } from "./pages/FlowView";
 import { DiffView } from "./pages/DiffView";
 import { CommandPalette } from "./components/CommandPalette";
-import { ShortcutsModal } from "./components/ShortcutsModal";
 import { LotusMark } from "./components/Logo";
 import { useAppDispatch, useAppSelector } from "./store";
 import { setSidebarOpen } from "./store/ui";
@@ -101,7 +100,6 @@ function Shell({ children }: { children: React.ReactNode }) {
         {children}
       </div>
       <CommandPalette />
-      <ShortcutsModal />
     </>
   );
 }

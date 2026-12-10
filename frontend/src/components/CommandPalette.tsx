@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 
 import { useAppDispatch, useAppSelector } from "../store";
-import { setCommandOpen, setShortcutsOpen, toggleTheme } from "../store/ui";
+import { setCommandOpen, toggleTheme } from "../store/ui";
 import { clearFilters } from "../store/filter";
 import {
   END_FILTER_KEY,
@@ -99,13 +99,9 @@ export function CommandPalette() {
       {
         id: "shortcuts",
         group: "Interface",
-        label: "Keyboard shortcuts",
-        hint: "?",
+        label: "Keyboard shortcuts & help",
         icon: <Keyboard size={15} />,
-        run: () => {
-          dispatch(setShortcutsOpen(true));
-          close();
-        },
+        run: () => go(`/?${searchParams}`),
       },
       {
         id: "refresh",
