@@ -18,14 +18,14 @@
     "date-fns": "^4.1.0",
     "escape-string-regexp": "^5.0.0",
     "hexy": "^0.3.4",
-    "lucide-react": "^0.469.0",
+    "lucide-react": "^1.88.0",
     "react": "^18.3.1",
     "react-apexcharts": "^1.7.0",
-    "react-diff-viewer-continued": "^3.4.0",
+    "react-diff-viewer-continued": "^4.4.0",
     "react-dom": "^18.3.1",
     "react-hotkeys-hook": "^4.6.1",
     "react-redux": "^9.2.0",
-    "react-router-dom": "^6.28.1",
+    "react-router-dom": "^7.18.7",
     "react-virtuoso": "^4.12.3"
   },
   "devDependencies": {
