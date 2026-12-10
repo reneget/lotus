@@ -7,7 +7,7 @@
 | Docker + Compose | recent | for the full stack |
 | Node.js | ≥ 20 (22 recommended) | frontend |
 | Python | ≥ 3.10 | API |
-| Go | ≥ 1.23 | ingester |
+| Go | ≥ 1.26 | ingester |
 | libpcap headers | system package | required by `gopacket/pcap` |
 
 On Debian/Ubuntu:
