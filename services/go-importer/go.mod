@@ -1,12 +1,12 @@
 module go-importer
 
-go 1.25.0
+go 1.26
 
 require (
 	github.com/andybalholm/brotli v1.0.4
 	github.com/cloudflare/ahocorasick v0.0.0-20210425175752-730270c3e184
 	github.com/fsnotify/fsnotify v1.5.4
-	github.com/gammazero/workerpool v1.1.3
+	github.com/gammazero/workerpool v1.3.0
 	github.com/gofrs/uuid/v5 v5.0.0
 	github.com/gopacket/gopacket v1.8.1
 	github.com/jackc/pgx-gofrs-uuid v0.0.0-20230224015001-1d428863c2e2
@@ -16,7 +16,7 @@ require (
 )
 
 require (
-	github.com/gammazero/deque v0.2.0 // indirect
+	github.com/gammazero/deque v1.2.2 // indirect
 	github.com/jackc/pgpassfile v1.0.0 // indirect
 	github.com/jackc/pgservicefile v0.0.0-20221227161230-091c0ba34f0a // indirect
 	github.com/jackc/puddle/v2 v2.2.1 // indirect
