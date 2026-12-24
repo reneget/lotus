@@ -11,7 +11,7 @@ require (
 	github.com/gopacket/gopacket v1.8.1
 	github.com/jackc/pgx-gofrs-uuid v0.0.0-20230224015001-1d428863c2e2
 	github.com/jackc/pgx/v5 v5.13.0
-	github.com/tidwall/gjson v1.21.3
+	github.com/tidwall/gjson v1.22.0
 	github.com/vmihailenco/msgpack/v5 v5.4.1
 )
 
