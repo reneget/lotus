@@ -20,21 +20,28 @@ sudo apt-get install -y libpcap-dev
 
 ```
 .
-├── docker-compose.yml             # main stack
-├── docker-compose-suricata.yml    # + Suricata
-├── docker-compose-test.yml        # bundled smoke test
-├── docs/                          # architecture / configuration / dev
-├── frontend/                      # React 18 + Vite 6 SPA
-│   ├── nginx.conf                 # production server config
-│   └── Dockerfile-frontend        # multi-stage build
+├── docker-compose.yml                    # main stack
+├── docker-compose.release.yml            # prebuilt GHCR images
+├── docker-compose-suricata.yml           # + Suricata (build locally)
+├── docker-compose-suricata.release.yml   # + Suricata (prebuilt images)
+├── docker-compose-test.yml               # bundled smoke test
+├── install.sh                            # one-command installer (deb/rpm/tar)
+├── Makefile                              # test / package / release
+├── packaging/systemd/lotus.service
+├── scripts/package.sh                    # builds dist/ artifacts
+├── tools/lotusctl/                       # lotus CLI + setup wizard (Go)
+├── docs/                                 # architecture / configuration / dev
+├── frontend/                             # React 18 + Vite 6 SPA
+│   ├── nginx.conf                        # production server config
+│   └── Dockerfile-frontend               # multi-stage build
 ├── services/
-│   ├── api/                       # Flask read API
-│   ├── flagids/                   # flag-id scraper
-│   ├── go-importer/               # assembler + enricher (Go)
-│   ├── schema/                    # SQL schema
-│   ├── timescale/                 # PostgreSQL extension + image
-│   └── test_pcap/                 # sample capture
-└── shared/                        # shared Go helpers
+│   ├── api/                              # Flask read API
+│   ├── flagids/                          # flag-id scraper
+│   ├── go-importer/                      # assembler + enricher (Go)
+│   ├── schema/                           # SQL schema
+│   ├── timescale/                        # PostgreSQL extension + image
+│   └── test_pcap/                        # sample capture
+└── shared/                               # shared Go helpers
 ```
 
 ## Frontend
@@ -110,6 +117,46 @@ Smoke test with the bundled capture:
 ```bash
 ./test.sh
 ```
+
+## Installer CLI and release packages
+
+`tools/lotusctl` is a separate Go module (stdlib only) producing the `lotus`
+binary. It contains the interactive `setup` wizard, the `0600` env writer,
+compose runtime (`start`, `stop`, `status`, `logs`, `update`, `restart`,
+`doctor`, `config`) and the embedded asset-bundle copier.
+
+```bash
+cd tools/lotusctl
+go test -race ./...
+go vet ./...
+```
+
+From the repository root:
+
+```bash
+make test      # race tests for lotusctl
+make vet       # go vet
+make package   # dist/: .deb, .rpm, .tar.gz, Windows .zip, install.sh, SHA256SUMS
+make release   # test + vet + package
+```
+
+Packaging needs Go 1.22+, `dpkg-deb`, `rpmbuild`, `zip`, `tar` and
+`sha256sum`. `scripts/package.sh` copies the release compose files and SQL
+schema into `/usr/share/lotus` (deb/rpm) or `share/lotus` (tar/zip); the CLI
+materialises a bundle in the data directory before every compose operation.
+`VERSION` (default `1.1.0`) stamps the binary and all manifests; on a GitHub
+tag the release workflow derives it from the tag without the leading `v`.
+
+To exercise a package locally without installing system-wide:
+
+```bash
+./install.sh --no-wizard --prefix /tmp/lotus-prefix
+/tmp/lotus-prefix/bin/lotus setup --no-start --config /tmp/env
+```
+
+The setup wizard's prompts are plain stdin/stdout, so tests pipe answers into
+`runWizard`; `runtime_test.go` uses a fake `docker` on `PATH` to assert the
+exact compose arguments for normal and Suricata modes.
 
 ## CI
 

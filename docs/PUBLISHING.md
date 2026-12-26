@@ -9,7 +9,7 @@ goes public.
 | Tag | Trigger | What it does |
 | --- | --- | --- |
 | `.github/workflows/ci.yml` | push / PR to `main` | type-check and build the frontend, byte-compile the API, build and vet the Go services; on a push it also builds all six images without pushing them |
-| `.github/workflows/release.yml` | tag `v*.*.*` (or manual dispatch) | builds and pushes the six images to GHCR, then creates the GitHub Release with generated notes |
+| `.github/workflows/release.yml` | tag `v*.*.*` (or manual dispatch) | builds and pushes the six images to GHCR, builds the `.deb`, `.rpm`, Linux `.tar.gz`, Windows `.zip`, `install.sh` and `SHA256SUMS`, then creates the GitHub Release with all artifacts attached |
 
 No secrets are configured for this. Both workflows use the repository's own
 `GITHUB_TOKEN`: `contents: read` for CI, `contents: write` + `packages: write`
@@ -21,13 +21,23 @@ for the release job.
 # 1. main must be green
 gh run list -R reneget/lotus -L 1
 
-# 2. annotate and push the tag
-git tag -a v1.0.0 -m "Lotus v1.0.0"
-git push origin v1.0.0
+# 2. annotate and push the tag (v1.1.0 is the installer/packages release)
+git tag -a v1.1.0 -m "Lotus v1.1.0"
+git push origin v1.1.0
 
 # 3. watch it
 gh run list -R reneget/lotus -L 2
-gh release view v1.0.0 -R reneget/lotus
+gh release view v1.1.0 -R reneget/lotus
+```
+
+To build and smoke-test the packages locally before tagging:
+
+```bash
+make release
+ls -lh dist/
+(cd dist && sha256sum -c SHA256SUMS)
+./install.sh --no-wizard --prefix /tmp/lotus-prefix
+/tmp/lotus-prefix/bin/lotus --version
 ```
 
 The Release notes come from the commits since the previous tag, grouped by
@@ -51,6 +61,31 @@ not infer that from the tag. If pre-release cadence becomes common, add
 `workflow_dispatch` takes an existing tag name, so a release whose images failed
 can be retried without deleting and re-pushing the tag.
 
+## Release packages
+
+The release workflow builds these files with `make package VERSION=<tag without
+v>` and uploads them to the GitHub Release:
+
+| File | Contents |
+| --- | --- |
+| `lotus_<version>_amd64.deb` | `/usr/bin/lotus`, `/usr/share/lotus` compose/schema assets, docs, `lotus.service`; depends on Docker + compose |
+| `lotus-<version>-1.x86_64.rpm` | same payload under `/usr/share/lotus` and `/usr/lib/systemd/system` |
+| `lotus-<version>-linux-amd64.tar.gz` | `lotus`, `share/lotus`, docs and `install.sh` |
+| `lotus-<version>-windows-amd64.zip` | `lotus.exe`, `share/lotus` and docs |
+| `install.sh` | one-command installer: picks deb/rpm/tar, verifies `SHA256SUMS`, runs `lotus setup` |
+| `SHA256SUMS` | checksums for every file above |
+
+The wizard writes `/etc/lotus/lotus.env` for root or
+`~/.config/lotus/lotus.env` for a user, copies the compose assets into the data
+directory (`/var/lib/lotus` or `~/.local/share/lotus`) and starts the stack via
+`docker compose`. The systemd unit (`lotus.service`) is installed but not
+enabled automatically; enable it with `sudo systemctl enable --now lotus`.
+
+Private release assets can still be installed locally with
+`./install.sh --version v1.1.0` plus `GITHUB_TOKEN`, or downloaded through `gh`
+(which the installer uses as a fallback); public repositories can use the
+`curl ... | bash` one-liner from the README.
+
 ## Container images
 
 Six images, one per service, under
@@ -65,7 +100,7 @@ Six images, one per service, under
 | `lotus-enricher` | `services/go-importer/Dockerfile-enricher` |
 | `lotus-flagids` | `services/flagids/Dockerfile` |
 
-Tags per release: `1.0.0`, `1.0`, `sha-<short>`, `latest`. The `major.minor`
+Tags per release: `1.1.0`, `1.1`, `sha-<short>`, `latest`. The `major.minor`
 tag is convenient for CI pins; `latest` moves on every release, so a deployment
 that must be reproducible should pin a full version.
 
@@ -73,12 +108,14 @@ To deploy without building:
 
 ```bash
 cp .env.example .env
-# LOTUS_IMAGE_TAG=1.0.0
+# LOTUS_IMAGE_TAG=1.1.0
 docker compose -f docker-compose.release.yml up -d
 ```
 
 `docker-compose.release.yml` hardcodes the `ghcr.io/reneget` prefix. A fork must
-change that one prefix (or override each `image:` key).
+change that one prefix (or override each `image:` key). The CLI packages also
+ship `docker-compose-suricata.release.yml` for prebuilt images with Suricata
+enrichment.
 
 ### Storage
 

@@ -95,15 +95,79 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
 
+  packages:
+    name: Release packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Resolve version
+        id: version
+        shell: bash
+        run: |
+          tag="${{ inputs.tag || github.ref_name }}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: tools/lotusctl/go.mod
+          cache: false
+
+      - name: Install packaging tools
+        run: sudo apt-get update && sudo apt-get install -y rpm zip
+
+      - name: Test the CLI
+        run: make test vet
+
+      - name: Build packages
+        run: make package VERSION="${{ steps.version.outputs.version }}"
+
+      - name: Checksums and smoke test
+        run: |
+          ls -lh dist/
+          (cd dist && sha256sum -c SHA256SUMS)
+          ./install.sh --dist dist --no-wizard --prefix "$RUNNER_TEMP/lotus-prefix"
+          "$RUNNER_TEMP/lotus-prefix/bin/lotus" --version
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: lotus-packages-${{ steps.version.outputs.version }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
   release:
     name: GitHub Release
-    needs: images
+    needs: [images, packages]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag || github.ref }}
           fetch-depth: 0
+
+      - name: Download packages
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: lotus-packages-*
+          path: dist
+          merge-multiple: true
+
+      - name: Verify downloaded packages
+        run: |
+          ls -lh dist/
+          (cd dist && sha256sum -c SHA256SUMS)
+
+      - name: Resolve version
+        id: version
+        shell: bash
+        run: |
+          tag="${{ inputs.tag || github.ref_name }}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
 
       - name: Create the release
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
@@ -112,19 +176,46 @@ jobs:
           name: Lotus ${{ inputs.tag || github.ref_name }}
           generate_release_notes: true
           body: |
-            Container images for this release:
+            ## Packages
+
+            The release ships a `lotus` CLI with an interactive setup wizard
+            (`lotus setup`), compose/schema assets and a systemd unit.
+
+            | File | Platform |
+            | --- | --- |
+            | `lotus_${{ steps.version.outputs.version }}_amd64.deb` | Debian / Ubuntu |
+            | `lotus-${{ steps.version.outputs.version }}-1.x86_64.rpm` | Fedora / RHEL |
+            | `lotus-${{ steps.version.outputs.version }}-linux-amd64.tar.gz` | any Linux |
+            | `lotus-${{ steps.version.outputs.version }}-windows-amd64.zip` | Windows + Docker Desktop |
+            | `install.sh` | one-command installer (deb/rpm/tar) |
+            | `SHA256SUMS` | checksums |
+
+            One-command install on Linux:
 
             ```bash
-            docker pull ghcr.io/${{ github.repository_owner }}/lotus-frontend:${{ inputs.tag || github.ref_name }}
-            docker pull ghcr.io/${{ github.repository_owner }}/lotus-api:${{ inputs.tag || github.ref_name }}
-            docker pull ghcr.io/${{ github.repository_owner }}/lotus-timescale:${{ inputs.tag || github.ref_name }}
-            docker pull ghcr.io/${{ github.repository_owner }}/lotus-assembler:${{ inputs.tag || github.ref_name }}
-            docker pull ghcr.io/${{ github.repository_owner }}/lotus-enricher:${{ inputs.tag || github.ref_name }}
-            docker pull ghcr.io/${{ github.repository_owner }}/lotus-flagids:${{ inputs.tag || github.ref_name }}
+            curl -fsSL https://raw.githubusercontent.com/${{ github.repository }}/${{ inputs.tag || github.ref_name }}/install.sh | bash
             ```
 
-            Or set `LOTUS_IMAGE_TAG=${{ inputs.tag || github.ref_name }}` next to
+            Or install a downloaded package:
+
+            ```bash
+            sudo apt install ./lotus_${{ steps.version.outputs.version }}_amd64.deb
+            sudo lotus setup
+            ```
+
+            ## Container images
+
+            ```bash
+            docker pull ghcr.io/${{ github.repository_owner }}/lotus-frontend:${{ steps.version.outputs.version }}
+            docker pull ghcr.io/${{ github.repository_owner }}/lotus-api:${{ steps.version.outputs.version }}
+            docker pull ghcr.io/${{ github.repository_owner }}/lotus-timescale:${{ steps.version.outputs.version }}
+            docker pull ghcr.io/${{ github.repository_owner }}/lotus-assembler:${{ steps.version.outputs.version }}
+            docker pull ghcr.io/${{ github.repository_owner }}/lotus-enricher:${{ steps.version.outputs.version }}
+            docker pull ghcr.io/${{ github.repository_owner }}/lotus-flagids:${{ steps.version.outputs.version }}
+            ```
+
+            Or set `LOTUS_IMAGE_TAG=${{ steps.version.outputs.version }}` next to
             `docker-compose.release.yml` and run `docker compose up -d`.
           files: |
-            docker-compose.release.yml
-            docker-compose.yml
+            dist/*
+            install.sh

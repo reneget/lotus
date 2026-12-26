@@ -1,0 +1,20 @@
+[Unit]
+Description=Lotus traffic analyzer (Docker Compose)
+Documentation=https://github.com/reneget/lotus
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+ConditionPathExists=/etc/lotus/lotus.env
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment=LOTUS_ENV_FILE=/etc/lotus/lotus.env
+Environment=LOTUS_HOME=/var/lib/lotus
+Environment=LOTUS_ASSETS=/usr/share/lotus
+ExecStart=/usr/bin/lotus start --quiet
+ExecStop=/usr/bin/lotus stop --quiet
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target

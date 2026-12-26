@@ -87,6 +87,69 @@ Palette: `#beb775` · `#795c11` · `#8eac50` · `#bccccb` · `#4a662f`.
 
 ## Quick start
 
+### Install in one command (Linux / Windows)
+
+Release packages ship the `lotus` CLI with an interactive first-run **setup
+wizard**. It asks for the HTTP port, pcap directory, round timing, flag regex,
+service map, optional Suricata and image tag; writes a `0600` env file and
+compose bundle; then pulls the release images and starts the stack.
+
+Public release, from anywhere:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/reneget/lotus/main/install.sh | bash
+```
+
+The installer picks `.deb` on Debian/Ubuntu, `.rpm` on Fedora/RHEL and the Linux
+tarball otherwise, verifies `SHA256SUMS`, then starts `lotus setup` in the
+terminal. From a checkout after `make package`, run `./install.sh`; use
+`./install.sh --version v1.1.0` to fetch a specific GitHub Release (set
+`GITHUB_TOKEN` for private repositories) and `./install.sh --help` for all
+options.
+
+| Release artifact (`dist/`) | Platform | Install |
+| --- | --- | --- |
+| `lotus_1.1.0_amd64.deb` | Debian / Ubuntu | `sudo apt install ./lotus_1.1.0_amd64.deb && sudo lotus setup` |
+| `lotus-1.1.0-1.x86_64.rpm` | Fedora / RHEL | `sudo dnf install ./lotus-1.1.0-1.x86_64.rpm && sudo lotus setup` |
+| `lotus-1.1.0-linux-amd64.tar.gz` | any Linux | unpack to `/opt/lotus`, symlink `/usr/local/bin/lotus`, then `sudo lotus setup` |
+| `lotus-1.1.0-windows-amd64.zip` | Windows + Docker Desktop | unzip and run `.\lotus.exe setup` in a terminal |
+
+`.deb` and `.rpm` install `/usr/bin/lotus`, the compose/schema assets under
+`/usr/share/lotus` and the `lotus.service` systemd unit (for root installs).
+Docker Engine and the Compose plugin are required; on Windows use Docker Desktop
+with Linux containers running.
+
+The wizard writes:
+
+| Running as | Config | Data / compose bundle | Default traffic dir |
+| --- | --- | --- | --- |
+| root (`.deb`, `.rpm`, sudo) | `/etc/lotus/lotus.env` | `/var/lib/lotus` | `/var/lib/lotus/traffic` |
+| regular user | `~/.config/lotus/lotus.env` | `~/.local/share/lotus` | `~/.local/share/lotus/traffic` |
+
+Run the stack again, inspect it or update it with:
+
+| Command | Action |
+| --- | --- |
+| `sudo lotus setup` (aliases `init`, `wizard`, `install`) | re-run the wizard; existing values become defaults and extra keys are kept |
+| `lotus` | short overview, or starts the wizard on a first interactive launch |
+| `lotus start` / `stop` / `restart` | manage the containers (volumes and data are preserved) |
+| `lotus status` | compose status plus HTTP availability and UI URL |
+| `lotus logs [service]` | follow logs (`api`, `assembler`, `frontend`, …) |
+| `lotus update` | pull fresh images and recreate the stack |
+| `lotus doctor` | check Docker, config permissions, paths, bundle and HTTP |
+| `lotus config` | show the active config path and key settings |
+
+Global flags: `--config PATH`, `--data DIR`, `--quiet` (`-q`), `--version`
+(`-V`), `--help` (`-h`); `lotus setup --no-start` writes the config without
+starting the stack. The wizard backs up an existing env file before editing and
+preserves unknown keys. Root installs can enable autostart after setup with
+`sudo systemctl enable --now lotus` (the unit waits for `/etc/lotus/lotus.env`).
+
+Environment overrides for the CLI: `LOTUS_ENV_FILE`, `LOTUS_HOME`,
+`LOTUS_ASSETS`, `LOTUS_DOCKER`, `LOTUS_DOCKER_COMPOSE`.
+
+### From source
+
 ```bash
 git clone https://github.com/reneget/lotus.git
 cd lotus
@@ -115,8 +178,9 @@ cp .env.example .env
 docker compose -f docker-compose.release.yml up -d
 ```
 
-Pin a version with `LOTUS_IMAGE_TAG=1.0.0` in `.env`; the default is `latest`.
-Releases and their notes live under
+Pin a version with `LOTUS_IMAGE_TAG=1.1.0` in `.env`; the default is `latest`.
+Releases and their notes, `.deb`/`.rpm`/tarball/Windows zip downloads and
+`install.sh` live under
 [Releases](https://github.com/reneget/lotus/releases).
 
 To ingest your own traffic, point `TRAFFIC_DIR_HOST` at a directory of rotating
@@ -193,6 +257,10 @@ Set `SURICATA_DIR_HOST` and run the Suricata stack:
 docker compose -f docker-compose-suricata.yml up -d --build
 ```
 
+For prebuilt images use `docker compose -f docker-compose-suricata.release.yml
+up -d`; the `lotus setup` wizard enables Suricata interactively, creates the
+`etc/`, `lib/` and `log/` subdirectories and selects this file automatically.
+
 Tags are read from rule metadata, so a rule like:
 
 ```text
@@ -224,7 +292,16 @@ decoder pipeline and the API surface.
 - **Ingester:** `cd services/go-importer && go build ./...`.
 
 CI runs on every push: frontend typecheck + build, Python byte-compile, Go
-build + vet. Full details in [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md).
+build + vet. The CLI wizard has its own Go module and tests:
+
+```bash
+make test        # go test -race on tools/lotusctl
+make package     # build dist/: .deb, .rpm, .tar.gz, Windows .zip, install.sh, SHA256SUMS
+make release     # tests + vet + packages
+```
+
+`make package` needs Go 1.22+, `dpkg-deb`, `rpmbuild`, `zip`, `tar` and
+`sha256sum`. Full details in [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md).
 
 <a id="security"></a>
 ## Security

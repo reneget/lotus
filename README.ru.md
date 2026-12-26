@@ -82,6 +82,69 @@ petrichor), **тишина** (сетки точек, тонкие линии, м
 
 ## Быстрый старт
 
+### Установка одной командой (Linux / Windows)
+
+В релизных пакетах есть CLI `lotus` с интерактивным **мастером первой
+настройки**. Он спросит порт веб-интерфейса, каталог с pcap, параметры раунда,
+regex флага, карту сервисов, необходимость Suricata и тег образов; запишет
+`0600`-конфиг и compose-bundle; затем скачает релизные образы и запустит стек.
+
+Публичный релиз, из любого каталога:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/reneget/lotus/main/install.sh | bash
+```
+
+Установщик выберет `.deb` на Debian/Ubuntu, `.rpm` на Fedora/RHEL, иначе Linux
+tar.gz, проверит `SHA256SUMS` и запустит `lotus setup` в терминале. Из
+репозитория после `make package` достаточно `./install.sh`; конкретную версию
+можно указать как `./install.sh --version v1.1.0` (для приватного репозитория
+задайте `GITHUB_TOKEN`), все опции — в `./install.sh --help`.
+
+| Артефакт релиза (`dist/`) | Платформа | Установка |
+| --- | --- | --- |
+| `lotus_1.1.0_amd64.deb` | Debian / Ubuntu | `sudo apt install ./lotus_1.1.0_amd64.deb && sudo lotus setup` |
+| `lotus-1.1.0-1.x86_64.rpm` | Fedora / RHEL | `sudo dnf install ./lotus-1.1.0-1.x86_64.rpm && sudo lotus setup` |
+| `lotus-1.1.0-linux-amd64.tar.gz` | любой Linux | распакуйте в `/opt/lotus`, создайте ссылку `/usr/local/bin/lotus`, затем `sudo lotus setup` |
+| `lotus-1.1.0-windows-amd64.zip` | Windows + Docker Desktop | распакуйте и выполните `.\lotus.exe setup` в терминале |
+
+`.deb` и `.rpm` ставят `/usr/bin/lotus`, compose/schema-файлы в
+`/usr/share/lotus` и systemd-юнит `lotus.service` (для установки от root).
+Нужны Docker Engine и Compose plugin; на Windows — запущенный Docker Desktop
+с Linux-контейнерами.
+
+Мастер создаёт:
+
+| От кого запущен | Конфиг | Данные / compose bundle | Каталог трафика по умолчанию |
+| --- | --- | --- | --- |
+| root (`.deb`, `.rpm`, sudo) | `/etc/lotus/lotus.env` | `/var/lib/lotus` | `/var/lib/lotus/traffic` |
+| обычный пользователь | `~/.config/lotus/lotus.env` | `~/.local/share/lotus` | `~/.local/share/lotus/traffic` |
+
+Повторный запуск, управление и обновление:
+
+| Команда | Действие |
+| --- | --- |
+| `sudo lotus setup` (алиасы `init`, `wizard`, `install`) | повторный мастер; текущие значения становятся значениями по умолчанию, лишние ключи сохраняются |
+| `lotus` | краткая сводка; при первом интерактивном запуске без конфига открывает мастер |
+| `lotus start` / `stop` / `restart` | управление контейнерами (данные и тома сохраняются) |
+| `lotus status` | статус compose, доступность HTTP и адрес UI |
+| `lotus logs [сервис]` | логи с follow (`api`, `assembler`, `frontend`, …) |
+| `lotus update` | скачать свежие образы и пересоздать стек |
+| `lotus doctor` | проверка Docker, прав на конфиг, путей, bundle и HTTP |
+| `lotus config` | показать активный конфиг и основные параметры |
+
+Глобальные флаги: `--config PATH`, `--data DIR`, `--quiet` (`-q`), `--version`
+(`-V`), `--help` (`-h`); `lotus setup --no-start` только сохраняет настройки.
+Перед изменением существующего env-файла мастер делает резервную копию и
+сохраняет неизвестные ключи. Для автозапуска после настройки от root:
+`sudo systemctl enable --now lotus` (юнит ждёт появления
+`/etc/lotus/lotus.env`).
+
+Переменные окружения CLI: `LOTUS_ENV_FILE`, `LOTUS_HOME`, `LOTUS_ASSETS`,
+`LOTUS_DOCKER`, `LOTUS_DOCKER_COMPOSE`.
+
+### Из исходников
+
 ```bash
 git clone https://github.com/reneget/lotus.git
 cd lotus
@@ -110,8 +173,9 @@ cp .env.example .env
 docker compose -f docker-compose.release.yml up -d
 ```
 
-Версия фиксируется через `LOTUS_IMAGE_TAG=1.0.0` в `.env`, по умолчанию —
-`latest`. Релизы и их описания — в разделе
+Версия фиксируется через `LOTUS_IMAGE_TAG=1.1.0` в `.env`, по умолчанию —
+`latest`. Релизы, их описания, пакеты `.deb`/`.rpm`/tar.gz/Windows zip и
+`install.sh` — в разделе
 [Releases](https://github.com/reneget/lotus/releases).
 
 Чтобы принимать свой трафик, укажите `TRAFFIC_DIR_HOST` на каталог с
@@ -189,6 +253,11 @@ Deep links кодируют всё состояние поиска: ссылку
 docker compose -f docker-compose-suricata.yml up -d --build
 ```
 
+Для готовых образов используйте
+`docker compose -f docker-compose-suricata.release.yml up -d`; мастер
+`lotus setup` включает Suricata интерактивно, создаёт подкаталоги `etc/`,
+`lib/`, `log/` и сам выбирает этот файл.
+
 Теги берутся из метаданных правила, поэтому правило вида:
 
 ```text
@@ -220,7 +289,16 @@ Suricata eve.json ────► enricher ───┘
 - **Ingester:** `cd services/go-importer && go build ./...`.
 
 CI на каждый push: typecheck + сборка фронтенда, byte-compile Python, сборка и
-`go vet`. Подробности — в [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md).
+`go vet`. У мастера установки свой Go-модуль и тесты:
+
+```bash
+make test        # go test -race для tools/lotusctl
+make package     # собрать в dist/: .deb, .rpm, .tar.gz, Windows .zip, install.sh, SHA256SUMS
+make release     # тесты + vet + пакеты
+```
+
+Для `make package` нужны Go 1.22+, `dpkg-deb`, `rpmbuild`, `zip`, `tar` и
+`sha256sum`. Подробности — в [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md).
 
 <a id="безопасность"></a>
 ## Безопасность
