@@ -100,22 +100,25 @@ Public release, from anywhere:
 curl -fsSL https://raw.githubusercontent.com/reneget/lotus/main/install.sh | bash
 ```
 
-The installer picks `.deb` on Debian/Ubuntu, `.rpm` on Fedora/RHEL and the Linux
-tarball otherwise, verifies `SHA256SUMS`, then starts `lotus setup` in the
+The installer picks `.deb` on Debian/Ubuntu, `.rpm` on Fedora/RHEL,
+`.pkg.tar.zst` on Arch and the Linux tarball otherwise, verifies `SHA256SUMS`, then starts `lotus setup` in the
 terminal. From a checkout after `make package`, run `./install.sh`; use
-`./install.sh --version v1.1.0` to fetch a specific GitHub Release (set
+`./install.sh --version v1.1.1` to fetch a specific GitHub Release (set
 `GITHUB_TOKEN` for private repositories) and `./install.sh --help` for all
 options.
 
 | Release artifact (`dist/`) | Platform | Install |
 | --- | --- | --- |
-| `lotus_1.1.0_amd64.deb` | Debian / Ubuntu | `sudo apt install ./lotus_1.1.0_amd64.deb && sudo lotus setup` |
-| `lotus-1.1.0-1.x86_64.rpm` | Fedora / RHEL | `sudo dnf install ./lotus-1.1.0-1.x86_64.rpm && sudo lotus setup` |
-| `lotus-1.1.0-linux-amd64.tar.gz` | any Linux | unpack to `/opt/lotus`, symlink `/usr/local/bin/lotus`, then `sudo lotus setup` |
-| `lotus-1.1.0-windows-amd64.zip` | Windows + Docker Desktop | unzip and run `.\lotus.exe setup` in a terminal |
+| `lotus_1.1.1_amd64.deb` | Debian / Ubuntu | `sudo apt install ./lotus_1.1.1_amd64.deb && sudo lotus setup` |
+| `lotus-1.1.1-1.x86_64.rpm` | Fedora / RHEL | `sudo dnf install ./lotus-1.1.1-1.x86_64.rpm && sudo lotus setup` |
+| `lotus-1.1.1-1-x86_64.pkg.tar.zst` | Arch Linux | `sudo pacman -U ./lotus-1.1.1-1-x86_64.pkg.tar.zst && sudo lotus setup` |
+| `lotus-1.1.1-linux-amd64.tar.gz` | any Linux | unpack to `/opt/lotus`, symlink `/usr/local/bin/lotus`, then `sudo lotus setup` |
+| `lotus-1.1.1-windows-amd64.zip` | Windows + Docker Desktop | unzip and run `.\lotus.exe setup` in a terminal |
 
-`.deb` and `.rpm` install `/usr/bin/lotus`, the compose/schema assets under
-`/usr/share/lotus` and the `lotus.service` systemd unit (for root installs).
+`.deb`, `.rpm` and Arch packages install `/usr/bin/lotus`, the compose/schema
+assets under `/usr/share/lotus` and the `lotus.service` systemd unit (for root
+installs). Arch users can also rebuild with `makepkg` using the published
+`PKGBUILD`.
 Docker Engine and the Compose plugin are required; on Windows use Docker Desktop
 with Linux containers running.
 
@@ -178,8 +181,8 @@ cp .env.example .env
 docker compose -f docker-compose.release.yml up -d
 ```
 
-Pin a version with `LOTUS_IMAGE_TAG=1.1.0` in `.env`; the default is `latest`.
-Releases and their notes, `.deb`/`.rpm`/tarball/Windows zip downloads and
+Pin a version with `LOTUS_IMAGE_TAG=1.1.1` in `.env`; the default is `latest`.
+Releases and their notes, `.deb`/`.rpm`/Arch/tarball/Windows zip downloads and
 `install.sh` live under
 [Releases](https://github.com/reneget/lotus/releases).
 
@@ -296,7 +299,7 @@ build + vet. The CLI wizard has its own Go module and tests:
 
 ```bash
 make test        # go test -race on tools/lotusctl
-make package     # build dist/: .deb, .rpm, .tar.gz, Windows .zip, install.sh, SHA256SUMS
+make package     # build dist/: .deb, .rpm, Arch .pkg.tar.zst, .tar.gz, Windows .zip, PKGBUILD, install.sh, SHA256SUMS
 make release     # tests + vet + packages
 ```
 

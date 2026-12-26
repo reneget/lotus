@@ -1,5 +1,5 @@
 SHELL := /bin/bash
-VERSION ?= 1.1.0
+VERSION ?= 1.1.1
 GO ?= go
 LOTUSCTL := tools/lotusctl
 BUILD_DIR := build
@@ -21,8 +21,9 @@ vet:
 fmt:
 	cd $(LOTUSCTL) && gofmt -w *.go
 
-# Build all release packages into dist/: .tar.gz, .deb, .rpm, Windows .zip and
-# SHA256SUMS. Requires go, dpkg-deb, rpmbuild, zip, tar and sha256sum.
+# Build all release packages into dist/: .tar.gz, .deb, .rpm, Arch
+# .pkg.tar.zst, Windows .zip, PKGBUILD, install.sh and SHA256SUMS.
+# Requires go, dpkg-deb, rpmbuild, zstd, python3, zip, tar and sha256sum.
 package:
 	VERSION="$(VERSION)" ./scripts/package.sh
 

@@ -1,0 +1,26 @@
+# Maintainer: reneget <reneget@users.noreply.github.com>
+# Build the Arch package from the published release tarball:
+#   makepkg -si
+pkgname=lotus
+pkgver=__VERSION__
+pkgrel=1
+pkgdesc="Self-hosted traffic analyzer for Attack/Defence CTF"
+arch=('x86_64')
+url="https://github.com/reneget/lotus"
+license=('GPL-3.0-only')
+depends=('ca-certificates' 'docker' 'docker-compose')
+provides=('lotus')
+conflicts=('lotus')
+options=('!strip' '!debug')
+source=("${url}/releases/download/v${pkgver}/lotus-${pkgver}-linux-amd64.tar.gz")
+sha256sums=('__TAR_SHA256__')
+
+package() {
+  local src="$srcdir/lotus-${pkgver}-linux-amd64"
+  install -Dm0755 "$src/lotus" "$pkgdir/usr/bin/lotus"
+  install -d "$pkgdir/usr/share/lotus" "$pkgdir/usr/share/doc/lotus"
+  cp -a "$src/share/lotus/." "$pkgdir/usr/share/lotus/"
+  install -m0644 "$src/README.md" "$src/README.ru.md" "$src/LICENSE" "$src/NOTICE" "$src/.env.example" \
+    "$pkgdir/usr/share/doc/lotus/"
+  install -Dm0644 "$src/share/lotus/lotus.service" "$pkgdir/usr/lib/systemd/system/lotus.service"
+}

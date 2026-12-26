@@ -95,21 +95,23 @@ regex флага, карту сервисов, необходимость Surica
 curl -fsSL https://raw.githubusercontent.com/reneget/lotus/main/install.sh | bash
 ```
 
-Установщик выберет `.deb` на Debian/Ubuntu, `.rpm` на Fedora/RHEL, иначе Linux
-tar.gz, проверит `SHA256SUMS` и запустит `lotus setup` в терминале. Из
+Установщик выберет `.deb` на Debian/Ubuntu, `.rpm` на Fedora/RHEL,
+`.pkg.tar.zst` на Arch, иначе Linux tar.gz, проверит `SHA256SUMS` и запустит `lotus setup` в терминале. Из
 репозитория после `make package` достаточно `./install.sh`; конкретную версию
-можно указать как `./install.sh --version v1.1.0` (для приватного репозитория
+можно указать как `./install.sh --version v1.1.1` (для приватного репозитория
 задайте `GITHUB_TOKEN`), все опции — в `./install.sh --help`.
 
 | Артефакт релиза (`dist/`) | Платформа | Установка |
 | --- | --- | --- |
-| `lotus_1.1.0_amd64.deb` | Debian / Ubuntu | `sudo apt install ./lotus_1.1.0_amd64.deb && sudo lotus setup` |
-| `lotus-1.1.0-1.x86_64.rpm` | Fedora / RHEL | `sudo dnf install ./lotus-1.1.0-1.x86_64.rpm && sudo lotus setup` |
-| `lotus-1.1.0-linux-amd64.tar.gz` | любой Linux | распакуйте в `/opt/lotus`, создайте ссылку `/usr/local/bin/lotus`, затем `sudo lotus setup` |
-| `lotus-1.1.0-windows-amd64.zip` | Windows + Docker Desktop | распакуйте и выполните `.\lotus.exe setup` в терминале |
+| `lotus_1.1.1_amd64.deb` | Debian / Ubuntu | `sudo apt install ./lotus_1.1.1_amd64.deb && sudo lotus setup` |
+| `lotus-1.1.1-1.x86_64.rpm` | Fedora / RHEL | `sudo dnf install ./lotus-1.1.1-1.x86_64.rpm && sudo lotus setup` |
+| `lotus-1.1.1-1-x86_64.pkg.tar.zst` | Arch Linux | `sudo pacman -U ./lotus-1.1.1-1-x86_64.pkg.tar.zst && sudo lotus setup` |
+| `lotus-1.1.1-linux-amd64.tar.gz` | любой Linux | распакуйте в `/opt/lotus`, создайте ссылку `/usr/local/bin/lotus`, затем `sudo lotus setup` |
+| `lotus-1.1.1-windows-amd64.zip` | Windows + Docker Desktop | распакуйте и выполните `.\lotus.exe setup` в терминале |
 
-`.deb` и `.rpm` ставят `/usr/bin/lotus`, compose/schema-файлы в
-`/usr/share/lotus` и systemd-юнит `lotus.service` (для установки от root).
+`.deb`, `.rpm` и Arch-пакеты ставят `/usr/bin/lotus`, compose/schema-файлы в
+`/usr/share/lotus` и systemd-юнит `lotus.service` (для установки от root). Для
+Arch также публикуется `PKGBUILD` — можно пересобрать через `makepkg`.
 Нужны Docker Engine и Compose plugin; на Windows — запущенный Docker Desktop
 с Linux-контейнерами.
 
@@ -173,8 +175,8 @@ cp .env.example .env
 docker compose -f docker-compose.release.yml up -d
 ```
 
-Версия фиксируется через `LOTUS_IMAGE_TAG=1.1.0` в `.env`, по умолчанию —
-`latest`. Релизы, их описания, пакеты `.deb`/`.rpm`/tar.gz/Windows zip и
+Версия фиксируется через `LOTUS_IMAGE_TAG=1.1.1` в `.env`, по умолчанию —
+`latest`. Релизы, их описания, пакеты `.deb`/`.rpm`/Arch/tar.gz/Windows zip и
 `install.sh` — в разделе
 [Releases](https://github.com/reneget/lotus/releases).
 
@@ -293,7 +295,7 @@ CI на каждый push: typecheck + сборка фронтенда, byte-com
 
 ```bash
 make test        # go test -race для tools/lotusctl
-make package     # собрать в dist/: .deb, .rpm, .tar.gz, Windows .zip, install.sh, SHA256SUMS
+make package     # собрать в dist/: .deb, .rpm, Arch .pkg.tar.zst, .tar.gz, Windows .zip, PKGBUILD, install.sh, SHA256SUMS
 make release     # тесты + vet + пакеты
 ```
 

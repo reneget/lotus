@@ -9,7 +9,7 @@ goes public.
 | Tag | Trigger | What it does |
 | --- | --- | --- |
 | `.github/workflows/ci.yml` | push / PR to `main` | type-check and build the frontend, byte-compile the API, build and vet the Go services; on a push it also builds all six images without pushing them |
-| `.github/workflows/release.yml` | tag `v*.*.*` (or manual dispatch) | builds and pushes the six images to GHCR, builds the `.deb`, `.rpm`, Linux `.tar.gz`, Windows `.zip`, `install.sh` and `SHA256SUMS`, then creates the GitHub Release with all artifacts attached |
+| `.github/workflows/release.yml` | tag `v*.*.*` (or manual dispatch) | builds and pushes the six images to GHCR, builds the `.deb`, `.rpm`, Arch `.pkg.tar.zst`, Linux `.tar.gz`, Windows `.zip`, `PKGBUILD`, `install.sh` and `SHA256SUMS`, then creates the GitHub Release with all artifacts attached |
 
 No secrets are configured for this. Both workflows use the repository's own
 `GITHUB_TOKEN`: `contents: read` for CI, `contents: write` + `packages: write`
@@ -21,13 +21,13 @@ for the release job.
 # 1. main must be green
 gh run list -R reneget/lotus -L 1
 
-# 2. annotate and push the tag (v1.1.0 is the installer/packages release)
-git tag -a v1.1.0 -m "Lotus v1.1.0"
-git push origin v1.1.0
+# 2. annotate and push the tag (v1.1.1 is the installer/packages release)
+git tag -a v1.1.1 -m "Lotus v1.1.1"
+git push origin v1.1.1
 
 # 3. watch it
 gh run list -R reneget/lotus -L 2
-gh release view v1.1.0 -R reneget/lotus
+gh release view v1.1.1 -R reneget/lotus
 ```
 
 To build and smoke-test the packages locally before tagging:
@@ -51,7 +51,7 @@ project treats each pre-1.0 minor as potentially breaking.
 
 ### Pre-releases
 
-A tag with a suffix — `v1.1.0-rc.1` — still builds the images but the Release is
+A tag with a suffix — `v1.1.1-rc.1` — still builds the images but the Release is
 marked as a pre-release only if you edit it afterwards; `action-gh-release` does
 not infer that from the tag. If pre-release cadence becomes common, add
 `prerelease: ${{ contains(github.ref_name, '-') }}` to the release step.
@@ -70,9 +70,11 @@ v>` and uploads them to the GitHub Release:
 | --- | --- |
 | `lotus_<version>_amd64.deb` | `/usr/bin/lotus`, `/usr/share/lotus` compose/schema assets, docs, `lotus.service`; depends on Docker + compose |
 | `lotus-<version>-1.x86_64.rpm` | same payload under `/usr/share/lotus` and `/usr/lib/systemd/system` |
+| `lotus-<version>-1-x86_64.pkg.tar.zst` | Arch package with `.PKGINFO`/`.MTREE`, same payload and `/usr/lib/systemd/system` |
 | `lotus-<version>-linux-amd64.tar.gz` | `lotus`, `share/lotus`, docs and `install.sh` |
 | `lotus-<version>-windows-amd64.zip` | `lotus.exe`, `share/lotus` and docs |
-| `install.sh` | one-command installer: picks deb/rpm/tar, verifies `SHA256SUMS`, runs `lotus setup` |
+| `PKGBUILD` | Arch `makepkg` recipe pinned to the release tarball checksum |
+| `install.sh` | one-command installer: picks deb/rpm/Arch/tar, verifies `SHA256SUMS`, runs `lotus setup` |
 | `SHA256SUMS` | checksums for every file above |
 
 The wizard writes `/etc/lotus/lotus.env` for root or
@@ -82,7 +84,7 @@ directory (`/var/lib/lotus` or `~/.local/share/lotus`) and starts the stack via
 enabled automatically; enable it with `sudo systemctl enable --now lotus`.
 
 Private release assets can still be installed locally with
-`./install.sh --version v1.1.0` plus `GITHUB_TOKEN`, or downloaded through `gh`
+`./install.sh --version v1.1.1` plus `GITHUB_TOKEN`, or downloaded through `gh`
 (which the installer uses as a fallback); public repositories can use the
 `curl ... | bash` one-liner from the README.
 
@@ -100,7 +102,7 @@ Six images, one per service, under
 | `lotus-enricher` | `services/go-importer/Dockerfile-enricher` |
 | `lotus-flagids` | `services/flagids/Dockerfile` |
 
-Tags per release: `1.1.0`, `1.1`, `sha-<short>`, `latest`. The `major.minor`
+Tags per release: `1.1.1`, `1.1`, `sha-<short>`, `latest`. The `major.minor`
 tag is convenient for CI pins; `latest` moves on every release, so a deployment
 that must be reproducible should pin a full version.
 
@@ -108,7 +110,7 @@ To deploy without building:
 
 ```bash
 cp .env.example .env
-# LOTUS_IMAGE_TAG=1.1.0
+# LOTUS_IMAGE_TAG=1.1.1
 docker compose -f docker-compose.release.yml up -d
 ```
 

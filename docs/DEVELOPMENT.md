@@ -25,9 +25,11 @@ sudo apt-get install -y libpcap-dev
 ├── docker-compose-suricata.yml           # + Suricata (build locally)
 ├── docker-compose-suricata.release.yml   # + Suricata (prebuilt images)
 ├── docker-compose-test.yml               # bundled smoke test
-├── install.sh                            # one-command installer (deb/rpm/tar)
+├── install.sh                            # one-command installer (deb/rpm/Arch/tar)
 ├── Makefile                              # test / package / release
-├── packaging/systemd/lotus.service
+├── packaging/
+│   ├── systemd/lotus.service
+│   └── arch/PKGBUILD.in                  # Arch makepkg recipe template
 ├── scripts/package.sh                    # builds dist/ artifacts
 ├── tools/lotusctl/                       # lotus CLI + setup wizard (Go)
 ├── docs/                                 # architecture / configuration / dev
@@ -136,15 +138,15 @@ From the repository root:
 ```bash
 make test      # race tests for lotusctl
 make vet       # go vet
-make package   # dist/: .deb, .rpm, .tar.gz, Windows .zip, install.sh, SHA256SUMS
+make package   # dist/: .deb, .rpm, Arch .pkg.tar.zst, .tar.gz, Windows .zip, PKGBUILD, install.sh, SHA256SUMS
 make release   # test + vet + package
 ```
 
-Packaging needs Go 1.22+, `dpkg-deb`, `rpmbuild`, `zip`, `tar` and
-`sha256sum`. `scripts/package.sh` copies the release compose files and SQL
-schema into `/usr/share/lotus` (deb/rpm) or `share/lotus` (tar/zip); the CLI
+Packaging needs Go 1.22+, `dpkg-deb`, `rpmbuild`, `zstd`, `python3`, `zip`,
+`tar` and `sha256sum`. `scripts/package.sh` copies the release compose files and SQL
+schema into `/usr/share/lotus` (deb/rpm/Arch) or `share/lotus` (tar/zip); the CLI
 materialises a bundle in the data directory before every compose operation.
-`VERSION` (default `1.1.0`) stamps the binary and all manifests; on a GitHub
+`VERSION` (default `1.1.1`) stamps the binary and all manifests; on a GitHub
 tag the release workflow derives it from the tag without the leading `v`.
 
 To exercise a package locally without installing system-wide:

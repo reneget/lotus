@@ -117,7 +117,7 @@ jobs:
           cache: false
 
       - name: Install packaging tools
-        run: sudo apt-get update && sudo apt-get install -y rpm zip
+        run: sudo apt-get update && sudo apt-get install -y rpm zip zstd
 
       - name: Test the CLI
         run: make test vet
@@ -185,9 +185,11 @@ jobs:
             | --- | --- |
             | `lotus_${{ steps.version.outputs.version }}_amd64.deb` | Debian / Ubuntu |
             | `lotus-${{ steps.version.outputs.version }}-1.x86_64.rpm` | Fedora / RHEL |
+            | `lotus-${{ steps.version.outputs.version }}-1-x86_64.pkg.tar.zst` | Arch Linux |
             | `lotus-${{ steps.version.outputs.version }}-linux-amd64.tar.gz` | any Linux |
             | `lotus-${{ steps.version.outputs.version }}-windows-amd64.zip` | Windows + Docker Desktop |
-            | `install.sh` | one-command installer (deb/rpm/tar) |
+            | `install.sh` | one-command installer (deb/rpm/Arch/tar) |
+            | `PKGBUILD` | Arch `makepkg` recipe |
             | `SHA256SUMS` | checksums |
 
             One-command install on Linux:
